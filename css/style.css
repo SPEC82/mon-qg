@@ -1,0 +1,404 @@
+/* Styles de Mon QG.
+   Les couleurs sont toutes regroupées ici, en haut : modifie-les à cet endroit.
+   Règle de l'appli : jamais de rouge. */
+
+:root {
+  --bg: #f2f2f7;            /* fond de page */
+  --surface: #ffffff;       /* fond des listes et des cartes */
+  --text: #1c1c1e;
+  --muted: #6e6e73;         /* textes secondaires */
+  --line: #e3e3e8;          /* traits de séparation */
+  --accent: #1c1c1e;        /* boutons principaux (comme l'icône) */
+  --accent-text: #ffffff;
+  --done: #2e9d5b;          /* coche : vert */
+  --urgent-bg: #fff1d6;     /* badge « urgent » : ambre */
+  --urgent-text: #8a5a00;
+  --radius: 14px;
+  --tabbar-height: 58px;
+  color-scheme: light dark;
+}
+
+/* Mode sombre automatique (suit le réglage de l'iPhone ou du PC) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #f2f2f7;
+    --muted: #98989f;
+    --line: #2c2c2e;
+    --accent: #f2f2f7;
+    --accent-text: #1c1c1e;
+    --done: #4cc27a;
+    --urgent-bg: #3a2c10;
+    --urgent-text: #f3c060;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* ---------- Champ rapide ---------- */
+
+.capture {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+}
+
+.capture-form {
+  display: flex;
+  gap: 8px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.capture-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 17px;            /* 16 px minimum, sinon l'iPhone zoome */
+}
+
+.capture-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.capture-add {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+}
+
+.capture-add svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.capture-preview {
+  max-width: 640px;
+  margin: 8px auto 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.capture-preview::before { content: "→ "; }
+
+/* ---------- Vue principale ---------- */
+
+.view {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4px 16px calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 32px);
+}
+
+.view-header { margin: 14px 4px 6px; }
+.view-header h1 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
+.view-header .subtle { margin: 2px 0 0; }
+
+.subtle { color: var(--muted); }
+
+.section-title {
+  margin: 20px 4px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.day-title { margin: 22px 4px 8px; font-size: 17px; font-weight: 600; }
+.day-title .subtle { margin-left: 4px; font-size: 15px; font-weight: 400; }
+
+.hint { margin: 8px 4px 12px; color: var(--muted); font-size: 15px; }
+
+.empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+.empty strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 18px; }
+
+.done-count { margin: 18px 4px; color: var(--done); font-size: 15px; font-weight: 600; }
+
+/* ---------- Tâches ---------- */
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task:last-child { border-bottom: 0; }
+
+/* Coche ronde : grande zone à toucher (52 × 56 px) */
+.check {
+  flex: none;
+  width: 52px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+
+.check svg {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.is-done .check svg {
+  background: var(--done);
+  border-color: var(--done);
+  stroke: #ffffff;
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-title { overflow-wrap: anywhere; }
+.is-done .task-title { color: var(--muted); text-decoration: line-through; }
+
+.task-meta { color: var(--muted); font-size: 14px; }
+.task-meta:empty { display: none; }
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.badge {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--urgent-bg);
+  color: var(--urgent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Sections repliables (« + 4 autres tâches », « Plus tard ») */
+.more { margin-top: 8px; }
+
+.more summary {
+  padding: 12px 4px;
+  color: var(--muted);
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more summary::-webkit-details-marker { display: none; }
+
+/* ---------- Onglets du bas ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabbar a {
+  flex: 1;
+  max-width: 128px;
+  height: var(--tabbar-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabbar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabbar a.active { color: var(--text); font-weight: 600; }
+
+/* ---------- Message temporaire ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Fenêtre de modification ---------- */
+
+.editor {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.editor::backdrop { background: rgba(0, 0, 0, 0.35); }
+
+.editor form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px 16px;
+}
+
+.editor h2 { margin: 0 0 4px; font-size: 20px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px;
+}
+
+.field input[type="date"],
+.field input[type="time"] { -webkit-appearance: none; appearance: none; }
+
+.field textarea { min-height: 72px; resize: vertical; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.editor-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+.btn {
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.btn-primary {
+  margin-left: auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-quiet { padding: 0 8px; border-color: transparent; background: none; color: var(--muted); }
+
+/* ---------- Réglages ---------- */
+
+.settings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card { padding: 12px 14px; border-radius: var(--radius); background: var(--surface); }
+
+.category-name { display: flex; align-items: center; margin-bottom: 8px; font-weight: 600; }
+
+.card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 16px;
+  resize: vertical;
+}

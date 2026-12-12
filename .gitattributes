@@ -1,0 +1,6 @@
+# Fins de ligne : on garde le format Unix (LF) partout, sur le PC comme sur GitHub.
+# Évite les avertissements « LF will be replaced by CRLF » à chaque git add.
+* text=auto eol=lf
+
+# Fichiers binaires : Git ne doit jamais les modifier
+*.png binary

@@ -1,0 +1,18 @@
+# Fichiers à ne JAMAIS publier sur GitHub (le dépôt est public)
+.env
+.env.*
+secrets/
+client_secret*.json
+*.secret
+*.pem
+
+# Réglages personnels de Claude Code sur ce PC
+.claude/settings.local.json
+
+# Fichiers créés automatiquement par Windows et macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Fichiers temporaires de Python
+__pycache__/
