@@ -7,7 +7,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | Étape | État |
 | --- | --- |
 | 0. Comptes gratuits | Terminée le 5 décembre 2026 (guide : [docs/etape-0-comptes.md](docs/etape-0-comptes.md)) |
-| 1. Squelette PWA, champ rapide, to-do en local | En cours : code prêt et testé sur le PC, à mettre en ligne puis utiliser une journée sur l'iPhone |
+| 1. Squelette PWA, champ rapide, to-do en local | En cours : en ligne depuis le 18 décembre 2026, à utiliser une journée sur l'iPhone |
 | 2. Supabase : connexion Google, tables, synchro | À faire |
 | 3. Bilan du soir et report automatique | À faire |
 | 4. Catégories et Google Agenda | À faire |
@@ -16,7 +16,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaine action : créer le dépôt GitHub `mon-qg`, mettre l'appli en ligne, l'installer sur l'iPhone et l'utiliser une journée.
+Prochaine action : installer l'appli sur l'iPhone et l'utiliser une journée.
 
 ### Ce que fait l'appli à l'étape 1
 
@@ -40,6 +40,7 @@ Prochaine action : créer le dépôt GitHub `mon-qg`, mettre l'appli en ligne, l
 
 - Git : version 2.56 installée sur le PC. Nom : `S PEC`. E-mail : `365267603+SPEC82@users.noreply.github.com` (adresse noreply de GitHub). Branche par défaut : `main`.
 - Pseudo GitHub : `SPEC82`
+- Dépôt GitHub (public) : <https://github.com/SPEC82/mon-qg>. GitHub Pages publie la branche `main`, dossier `/ (root)`.
 - Adresse de l'appli : `https://spec82.github.io/mon-qg/` (GitHub Pages écrit toujours le pseudo en minuscules)
 - Supabase, Project URL : `https://htxcxvpjdemrfqldcray.supabase.co`
 - Supabase, clé publishable (publique, faite pour le navigateur) : `sb_publishable_JIbrc1ngNfVdau6iMngNUw_gMC676h7`
@@ -117,6 +118,9 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leurs propr
 
 ### L'iPhone n'affiche pas la dernière version de l'appli
 Ferme complètement l'appli (balaye-la vers le haut dans le sélecteur d'applis), attends 1 à 2 minutes après le `git push`, puis rouvre-la avec du réseau. L'appli charge toujours la version en ligne d'abord ; la copie hors connexion ne sert que sans réseau.
+
+### L'adresse de l'appli affiche une erreur 404
+GitHub Pages est désactivé. Ouvre <https://github.com/SPEC82/mon-qg/settings/pages> : sous **Branch**, choisis **main** et **/ (root)**, puis clique sur **Save**. Le site revient en 1 à 2 minutes.
 
 ### Mes tâches ont disparu sur l'iPhone
 Vérifie que tu ouvres l'appli depuis l'icône QG, et pas depuis Safari : les deux ont des données séparées. Jusqu'à l'étape 2, les tâches ne sont que sur l'appareil où tu les as créées.
