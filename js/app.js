@@ -1,10 +1,13 @@
-// Point de départ de l'appli : navigation entre les vues, champ rapide, changement de jour.
+// Point de départ de l'appli : navigation entre les vues, champ rapide, changement de jour,
+// et lancement de la synchronisation.
 
-import * as store from './store.js';
+import store from './store.js';
 import { parseQuickInput, summarize } from './parser.js';
 import { renderList } from './views.js';
 import { renderSettings } from './settings.js';
 import { openEditor } from './editor.js';
+import { renderAccount } from './account.js';
+import { startSync } from './sync.js';
 import { showToast } from './ui.js';
 import { todayISO } from './dates.js';
 
@@ -93,6 +96,37 @@ main.addEventListener('click', (event) => {
 
 store.rollOverTasks(renderedDay);
 render();
+
+// ---------- Synchronisation ----------
+
+const syncHint = document.getElementById('sync-hint');
+
+// Retour de la page de connexion Google : l'adresse contient « code » (réussi) ou « error »
+const returnParams = new URLSearchParams(location.search);
+let returningFromGoogle = returnParams.has('code') || returnParams.has('error');
+
+function announceSignIn(status) {
+  if (!returningFromGoogle || !['ok', 'signed-out'].includes(status.name)) return;
+  returningFromGoogle = false;
+  history.replaceState(null, '', location.pathname + location.hash); // nettoie l'adresse
+  showToast(status.name === 'ok' ? 'Connecté : tes tâches sont synchronisées' : "La connexion n'a pas abouti. Réessaie.");
+}
+
+startSync({
+  onStatusChange(status) {
+    syncHint.hidden = status.name !== 'signed-out';
+    renderAccount();
+    announceSignIn(status);
+  },
+  // Des données sont arrivées d'un autre appareil
+  onDataChange() {
+    store.rollOverTasks();
+    // Ne pas effacer un texte en cours de frappe dans les réglages
+    if (!main.contains(document.activeElement) || document.activeElement.tagName !== 'TEXTAREA') render();
+  },
+});
+
+// ---------- Suivi de l'appli ----------
 
 window.addEventListener('hashchange', render);
 // Retour sur l'appli (iPhone : appli rouverte depuis l'écran d'accueil)

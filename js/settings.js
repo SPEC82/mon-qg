@@ -1,6 +1,7 @@
-// Écran Réglages : mots-clés des catégories, et où sont tes données.
+// Écran Réglages : synchronisation et mots-clés des catégories.
 
-import * as store from './store.js';
+import store from './store.js';
+import { renderAccount } from './account.js';
 import { escapeHtml, showToast } from './ui.js';
 
 export function renderSettings(container) {
@@ -8,6 +9,9 @@ export function renderSettings(container) {
 
   container.innerHTML = `
     <header class="view-header"><h1>Réglages</h1></header>
+
+    <h2 class="section-title">Synchronisation</h2>
+    <section id="account"></section>
 
     <h2 class="section-title">Catégories et mots-clés</h2>
     <p class="hint">Une tâche qui contient un de ces mots va dans la catégorie.
@@ -25,12 +29,11 @@ export function renderSettings(container) {
     <p class="hint">Astuce : écris <strong>#sport</strong> (ou #pro, #études, #perso) dans le champ rapide
       pour choisir la catégorie toi-même.</p>
 
-    <h2 class="section-title">Tes données</h2>
-    <p class="hint">Pour l'instant, tes tâches sont enregistrées uniquement sur cet appareil.
-      La synchronisation entre l'iPhone et le PC arrive à l'étape 2.</p>
     <p class="hint">Sur iPhone, ouvre toujours l'appli depuis son icône de l'écran d'accueil :
-      Safari garde ses propres données, à part.</p>
-    <p class="hint subtle">Mon QG · étape 1</p>`;
+      Safari garde sa propre connexion, à part.</p>
+    <p class="hint subtle">Mon QG · étape 2</p>`;
+
+  renderAccount();
 
   // Enregistre les mots-clés quand on quitte la zone de texte
   container.querySelectorAll('textarea[data-category]').forEach((area) => {

@@ -1,7 +1,7 @@
 // Les listes de tâches : Aujourd'hui, 7 jours, Inbox et Fait.
 // Chaque fonction render… remplit la zone principale de la page.
 
-import * as store from './store.js';
+import store from './store.js';
 import { PRIORITY_RANK } from './config.js';
 import { escapeHtml, plural } from './ui.js';
 import {

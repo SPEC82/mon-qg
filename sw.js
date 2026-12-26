@@ -4,14 +4,18 @@
 // et on se sert de la copie seulement si le réseau ne répond pas dans les 4 secondes.
 // Si tu ajoutes un fichier à l'appli, ajoute-le aussi dans APP_FILES.
 
-const CACHE_NAME = 'qg-v1';
+const CACHE_NAME = 'qg-v2';
 const NETWORK_TIMEOUT_MS = 4000;
+
+// Bibliothèque de Supabase : même adresse que dans js/config.js
+const LIBRARY_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/style.css',
+  './js/account.js',
   './js/app.js',
   './js/config.js',
   './js/dates.js',
@@ -19,6 +23,8 @@ const APP_FILES = [
   './js/parser.js',
   './js/settings.js',
   './js/store.js',
+  './js/supabase.js',
+  './js/sync.js',
   './js/ui.js',
   './js/views.js',
   './icons/icon-192.png',
@@ -47,15 +53,27 @@ self.addEventListener('activate', (event) => {
 // Chaque fichier demandé par l'appli passe par ici
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(networkFirst(request));
+  if (request.method !== 'GET') return;
+  if (request.url === LIBRARY_URL) event.respondWith(cacheFirst(request));
+  else if (new URL(request.url).origin === self.location.origin) event.respondWith(networkFirst(request));
 });
+
+// La bibliothèque a une version figée : une fois copiée, inutile de la redemander
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const response = await withTimeout(fetch(request), NETWORK_TIMEOUT_MS);
-    if (response.ok) cache.put(request, response.clone());
+    // Une adresse avec « ?… » (retour de connexion Google) n'est pas gardée
+    if (response.ok && !new URL(request.url).search) cache.put(request, response.clone());
     return response;
   } catch {
     const cached = await cache.match(request, { ignoreSearch: true });

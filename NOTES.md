@@ -7,8 +7,8 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | Étape | État |
 | --- | --- |
 | 0. Comptes gratuits | Terminée le 5 décembre 2026 (guide : [docs/etape-0-comptes.md](docs/etape-0-comptes.md)) |
-| 1. Squelette PWA, champ rapide, to-do en local | En cours : en ligne depuis le 18 décembre 2026, à utiliser une journée sur l'iPhone |
-| 2. Supabase : connexion Google, tables, synchro | À faire |
+| 1. Squelette PWA, champ rapide, to-do en local | Terminée le 21 décembre 2026 (essayée sur l'iPhone) |
+| 2. Supabase : connexion Google, tables, synchro | En cours : en ligne et testée sur le PC le 26 décembre 2026, à vérifier sur l'iPhone |
 | 3. Bilan du soir et report automatique | À faire |
 | 4. Catégories et Google Agenda | À faire |
 | 5. Capture Siri et widgets | À faire |
@@ -16,7 +16,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaine action : installer l'appli sur l'iPhone et l'utiliser une journée.
+Prochaine action : se connecter sur l'iPhone (icône QG → Réglages → Se connecter avec Google), puis vérifier qu'une tâche ajoutée sur le PC y apparaît.
 
 ### Ce que fait l'appli à l'étape 1
 
@@ -25,7 +25,28 @@ Prochaine action : installer l'appli sur l'iPhone et l'utiliser une journée.
 - Vues : Aujourd'hui (3 priorités, le reste replié), 7 jours (le plus lointain replié dans « Plus tard »), Inbox, Fait (30 jours), Réglages (mots-clés des catégories).
 - Toucher le rond coche la tâche ; toucher le titre ouvre la fenêtre de modification (date, heure, priorité, catégorie, durée, note, supprimer).
 - Report automatique : une tâche non faite revient le lendemain dans Aujourd'hui, sans message (les reports sont comptés pour le futur bilan).
-- Fonctionne hors connexion. Les données restent sur l'appareil jusqu'à l'étape 2.
+- Fonctionne hors connexion.
+
+### Ce que fait l'appli à l'étape 2
+
+- Réglages → **Se connecter avec Google** : les mêmes tâches sur l'iPhone et le PC. L'appli ne demande que le nom et l'e-mail, pas encore l'agenda.
+- Tout est d'abord enregistré sur l'appareil, puis envoyé. Sans réseau, les modifications attendent et partent toutes seules au retour de la connexion.
+- Échange à l'ouverture de l'appli, après chaque modification, et toutes les 30 secondes quand elle est affichée.
+- La même tâche modifiée sur deux appareils : la modification la plus récente gagne.
+- Le report automatique est calculé par chaque appareil et n'est pas envoyé : un appareil resté fermé ne peut donc pas décocher ce qui a été fait ailleurs. Conséquence pour l'étape 5 : le widget devra faire le même calcul.
+
+## Mes objectifs pour la suite (18 décembre 2026)
+
+Le but : un traqueur simple pour mieux m'organiser, sans que ce soit complexe. À construire aux étapes prévues, pas avant.
+
+- **Programme de sport** (étape 6) : je donne mon programme une fois, et les séances se placent toutes seules dans chaque semaine. Je n'ai qu'à les cocher.
+  - Jours fixes, mais qui bougent selon le travail. Donc une **semaine type**, et chaque séance peut être décalée pour cette semaine seulement, sans changer le programme.
+  - Ce qui compte est le nombre de séances dans la semaine (« 2 sur 3 »), pas le jour. Une séance décalée ou sautée n'affiche aucun reproche.
+  - À voir à l'étape 6 : une deuxième semaine type (semaine chantier, semaine école) si une seule ne suffit pas.
+- **Rappels importants** et **événements importants à venir** : deux choses séparées, pour ne pas tout mélanger.
+  - Rappel = une tâche. Elle se coche, et elle est reportée si elle n'est pas faite.
+  - Événement = un rendez-vous fixe (étape 4). Il ne se coche pas et ne se reporte jamais.
+- **Un seul calendrier, sans superpositions** (étape 4) : tout est visible ensemble dans Google Agenda, avec une couleur par catégorie. Les agendas « QG · … » restent séparés pour les widgets. Idée à valider : avant d'ajouter, l'appli regarde si le créneau est pris et l'écrit dans la ligne d'aperçu (« Déjà pris : Dentiste 18:00 »), sans bloquer ni poser de question.
 
 ## Maquette de l'écran d'accueil iPhone
 
@@ -35,6 +56,12 @@ Prochaine action : installer l'appli sur l'iPhone et l'utiliser une journée.
 - Au milieu : « À venir · Sport » (widget Calendrier d'iOS) et « Capture » (boutons Tâche et Événement).
 - En bas : Gmail, l'icône QG et l'icône Agenda. Par rapport à CLAUDE.md, cette maquette ajoute l'icône Agenda.
 - Couleurs : bleu = Pro, orange = Sport.
+- Demande du 18 décembre 2026 : **un widget par catégorie** (un pour le sport, un pour le boulot…), mis à jour tout seul.
+  - **Solution retenue : le widget Calendrier d'Apple, posé une fois par catégorie.** Testé sur l'iPhone le 18 décembre 2026 : chaque widget garde ses propres calendriers (appui long sur le widget, puis « Modifier le widget »). Il suffira de choisir « QG · Sport », « QG · Pro »… une fois ces agendas créés à l'étape 4.
+  - Limite : ce widget ne montre que ce qui a une date. Les tâches sans date (Inbox) et les 3 priorités passeront par le widget Scriptable « Ma journée » (étape 5). Le même script pourra aussi filtrer par catégorie si besoin (`args.widgetParameter`).
+  - Compte Google ajouté sur l'iPhone le 18 décembre 2026 (Réglages > Apps > Calendrier > Comptes de calendrier) : c'est nécessaire pour que les widgets voient les agendas Google. L'agenda Gmail est visible et coché dans l'app Calendrier.
+  - Attention : décocher un calendrier dans l'app Calendrier le masque dans toute l'app. Ce n'est pas un réglage par widget.
+  - À vérifier à l'étape 4 : le délai d'arrivée des événements Google dans le widget, et l'absence de double notification (app Calendrier et app Google Agenda).
 
 ## Infos du projet (publiques, rien de secret ici)
 
@@ -69,7 +96,8 @@ py tools/dev-server.py
 ```
 
 Puis ouvre <http://localhost:5173> dans le navigateur. `Ctrl + C` dans PowerShell pour arrêter.
-Tests du champ rapide : <http://localhost:5173/tests/parser-tests.html> (tout doit être coché en vert).
+Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide) et <http://localhost:5173/tests/sync-tests.html> (synchronisation). Tout doit être coché en vert.
+Attention : une fois connecté sur `localhost`, tu modifies tes vraies tâches.
 
 ### Mettre en ligne une modification
 Fenêtre **PowerShell**, dans le dossier `mon-qg` :
@@ -84,7 +112,7 @@ GitHub Pages met l'appli à jour en 1 à 2 minutes sur <https://spec82.github.io
 
 ### Installer l'appli sur l'iPhone
 Dans **Safari** : ouvre <https://spec82.github.io/mon-qg/> → bouton **Partager** → **Sur l'écran d'accueil** → **Ajouter**.
-Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leurs propres données (jusqu'à l'étape 2).
+Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre connexion.
 
 ## Comment l'appli est rangée
 
@@ -97,14 +125,18 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leurs propr
 | `js/views.js` | Dessine les listes : Aujourd'hui, 7 jours, Inbox, Fait |
 | `js/editor.js` | La fenêtre « Modifier la tâche » |
 | `js/settings.js` | L'écran Réglages |
-| `js/store.js` | Enregistre les tâches sur l'appareil, report automatique |
-| `js/config.js` | Catégories par défaut, mots-clés, priorités : modifiable sans risque |
+| `js/account.js` | La partie « Synchronisation » des réglages : connexion, état, déconnexion |
+| `js/store.js` | Enregistre les tâches sur l'appareil, report automatique, liste de ce qui reste à envoyer |
+| `js/sync.js` | Décide quand échanger avec Supabase et dans quel ordre |
+| `js/supabase.js` | Parle à Supabase : connexion Google, lecture et envoi |
+| `supabase/etape-2-tables.sql` | Les tables et leur protection (déjà exécuté le 21 décembre 2026) |
+| `js/config.js` | Catégories par défaut, mots-clés, priorités, adresse publique de Supabase |
 | `js/dates.js` | Calculs et affichage des dates en français |
 | `js/ui.js` | Petits outils d'affichage (message en bas de l'écran…) |
 | `sw.js` | Copie de l'appli sur l'appareil pour le mode hors connexion |
 | `manifest.webmanifest` | Nom, icône et couleurs de l'appli installée |
 | `icons/` | Icônes ; `tools/make-icons.ps1` les recrée |
-| `tests/` | Tests du champ rapide |
+| `tests/` | Tests du champ rapide et de la synchronisation |
 | `tools/dev-server.py` | Serveur local pour tester sur le PC |
 
 ## Choix faits et pourquoi
@@ -112,7 +144,10 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leurs propr
 - **Google Cloud en mode personnel** (et non « Test » puis « Production ») : pas d'expiration au bout de 7 jours, pas d'écran d'avertissement, pas de vérification. Seul le compte Google qui a créé le projet peut se connecter. Choix définitif pour ce projet.
 - **Supabase à Paris** : serveur le plus proche.
 - **Adresse e-mail noreply de GitHub dans Git** : le dépôt est public, ta Gmail n'apparaît pas dans l'historique.
-- À décider à l'étape 2 : la permission Google demandée. `calendar.app.created` (accès seulement aux agendas créés par l'appli) serait plus sûr que `calendar` (tout ton agenda), s'il suffit pour nos besoins.
+- **Bibliothèque `supabase-js` 2.121.0** (gratuite), chargée depuis jsDelivr en version figée, avec une empreinte qui bloque un fichier modifié. Pour changer de version : `js/config.js` (adresse et empreinte) et `sw.js` (adresse).
+- **Connexion par e-mail désactivée dans Supabase** : seul Google reste, et le mode personnel n'accepte que ton compte.
+- **Adresses de retour autorisées dans Supabase** (Authentication → URL Configuration) : `https://spec82.github.io/mon-qg/` et `http://localhost:5173/`.
+- À décider à l'étape 4 : la permission Google Agenda demandée. `calendar.app.created` (accès seulement aux agendas créés par l'appli) serait plus sûr que `calendar` (tout ton agenda), s'il suffit pour nos besoins. Attention : pour repérer les superpositions avec l'agenda Google principal, il faut aussi pouvoir lire ses créneaux occupés. Chercher la permission la plus limitée qui le permet.
 
 ## Pannes courantes
 
@@ -123,14 +158,17 @@ Ferme complètement l'appli (balaye-la vers le haut dans le sélecteur d'applis)
 GitHub Pages est désactivé. Ouvre <https://github.com/SPEC82/mon-qg/settings/pages> : sous **Branch**, choisis **main** et **/ (root)**, puis clique sur **Save**. Le site revient en 1 à 2 minutes.
 
 ### Mes tâches ont disparu sur l'iPhone
-Vérifie que tu ouvres l'appli depuis l'icône QG, et pas depuis Safari : les deux ont des données séparées. Jusqu'à l'étape 2, les tâches ne sont que sur l'appareil où tu les as créées.
+Vérifie que tu ouvres l'appli depuis l'icône QG, et pas depuis Safari. Puis regarde **Réglages → Synchronisation** : si « Se connecter avec Google » s'affiche, reconnecte-toi, les tâches reviennent.
+
+### Une tâche n'apparaît pas sur l'autre appareil
+Regarde **Réglages → Synchronisation** sur les deux appareils : même compte, et « À jour ». Touche **Synchroniser**. Si « Hors connexion » s'affiche alors qu'il y a du réseau, le projet Supabase est peut-être en pause (voir plus bas).
 
 ### Le serveur local ne démarre pas (« accès à un socket… interdit »)
 Le port est déjà pris par un autre programme. Lance le serveur sur un autre port : `py tools/dev-server.py 5174`, puis ouvre <http://localhost:5174>.
 
 ### L'appli n'arrive plus à lire ou écrire les données (projet Supabase en pause)
 Un projet gratuit sans activité pendant 7 jours est mis en pause. Les données sont conservées.
-Réparer : <https://supabase.com/dashboard> → ouvre le projet `mon-qg` → **Restore project**. Compter quelques minutes.
+Réparer : <https://supabase.com/dashboard> → ouvre le projet `mon-qg` → **Resume project**. Compter quelques minutes. Déjà arrivé le 21 décembre 2026. En attendant, l'appli continue de marcher : les modifications restent sur l'appareil et partiront ensuite.
 
 ### Google Agenda ne se met plus à jour (autorisation Google expirée)
 En mode personnel, l'autorisation n'expire pas au bout de 7 jours. Elle peut quand même sauter si :
@@ -138,7 +176,7 @@ En mode personnel, l'autorisation n'expire pas au bout de 7 jours. Elle peut qua
 - l'appli n'a pas utilisé Google pendant 6 mois ;
 - tu as changé le mot de passe de ton compte Google.
 
-Réparer : déconnecte-toi de l'appli et reconnecte-toi avec Google (la marche à suivre exacte sera ajoutée à l'étape 2).
+Réparer : déconnecte-toi de l'appli et reconnecte-toi avec Google (la marche à suivre exacte sera ajoutée à l'étape 4).
 
 ### Erreur `redirect_uri_mismatch` à la connexion Google
 L'adresse de retour dans Google Cloud ne correspond pas exactement à celle de Supabase.

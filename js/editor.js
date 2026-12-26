@@ -1,6 +1,6 @@
 // Fenêtre « Modifier la tâche » : s'ouvre quand on touche le titre d'une tâche.
 
-import * as store from './store.js';
+import store from './store.js';
 import { PRIORITY_LABELS, DEFAULT_DURATION_MIN } from './config.js';
 import { escapeHtml, capitalize, showToast } from './ui.js';
 

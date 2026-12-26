@@ -111,6 +111,18 @@ button { cursor: pointer; }
 
 .capture-preview::before { content: "→ "; }
 
+/* Rappel discret quand l'appareil n'est pas connecté */
+.sync-hint {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.sync-hint[hidden] { display: none; }
+
 /* ---------- Vue principale ---------- */
 
 .view {
@@ -378,7 +390,14 @@ button { cursor: pointer; }
 
 .btn-quiet { padding: 0 8px; border-color: transparent; background: none; color: var(--muted); }
 
+.btn:disabled { opacity: 0.5; }
+
 /* ---------- Réglages ---------- */
+
+.btn-wide { width: 100%; margin: 0; }
+.card strong { overflow-wrap: anywhere; }
+.account-status { margin: 2px 0 12px; font-size: 15px; }
+.account-actions { display: flex; gap: 8px; }
 
 .settings-list {
   list-style: none;
