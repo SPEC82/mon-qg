@@ -8,7 +8,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | --- | --- |
 | 0. Comptes gratuits | Terminée le 5 décembre 2026 (guide : [docs/etape-0-comptes.md](docs/etape-0-comptes.md)) |
 | 1. Squelette PWA, champ rapide, to-do en local | Terminée le 21 décembre 2026 (essayée sur l'iPhone) |
-| 2. Supabase : connexion Google, tables, synchro | En cours : en ligne et testée sur le PC le 26 décembre 2026, à vérifier sur l'iPhone |
+| 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | À faire |
 | 4. Catégories et Google Agenda | À faire |
 | 5. Capture Siri et widgets | À faire |
@@ -16,7 +16,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaine action : se connecter sur l'iPhone (icône QG → Réglages → Se connecter avec Google), puis vérifier qu'une tâche ajoutée sur le PC y apparaît.
+Prochaine action : étape 3 (bilan du soir), après accord.
 
 ### Ce que fait l'appli à l'étape 1
 
