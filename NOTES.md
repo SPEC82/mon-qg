@@ -192,7 +192,7 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 - **Bibliothèque `supabase-js` 2.121.0** (gratuite), chargée depuis jsDelivr en version figée, avec une empreinte qui bloque un fichier modifié. Pour changer de version : `js/config.js` (adresse et empreinte) et `sw.js` (adresse).
 - **Connexion par e-mail désactivée dans Supabase** : seul Google reste, et le mode personnel n'accepte que ton compte.
 - **Adresses de retour autorisées dans Supabase** (Authentication → URL Configuration) : `https://spec82.github.io/mon-qg/` et `http://localhost:5173/`.
-- **Permissions Google Agenda les plus limitées** : `calendar.app.created` (seulement les agendas créés par l'appli) et `calendar.freebusy` (heures occupées de l'agenda principal, jamais le contenu). Conséquence constatée le 26 décembre 2026 : Google refuse de changer la couleur d'un agenda (erreur 401), alors que sa documentation dit le contraire. Les couleurs se règlent donc une fois à la main.
+- **Permissions Google Agenda les plus limitées** : `calendar.app.created` (seulement les agendas créés par l'appli) et `calendar.freebusy` (heures occupées de l'agenda principal, jamais le contenu). Conséquence constatée le 26 décembre 2026 : Google refuse de changer la couleur d'un agenda (erreur 401), alors que sa documentation dit le contraire. Les couleurs se règlent donc une fois à la main (fait le 26 décembre 2026 : Pro bleu, Études violet, Sport orange, Perso turquoise, Bilan gris). Pour changer : Google Agenda sur le PC, survole l'agenda dans la liste de gauche, puis **⋮**.
 - **Tables à part pour Google** (`google_tokens`, `google_calendars`, `google_events`) au lieu des colonnes `gcal_event_id`, `sync_state`, `gcal_calendar_id` et `review_gcal_event_id` prévues dans CLAUDE.md : aucun navigateur ne peut les lire, et l'appli n'a pas à s'en occuper. Les colonnes existent encore mais ne servent pas.
 - **Agenda « QG · Bilan » séparé** : le rappel quotidien n'encombre pas les widgets des catégories.
 - **L'autorisation Google ne reste pas sur l'appareil** : l'appli l'envoie à Supabase juste après la connexion, puis l'efface.
@@ -229,8 +229,16 @@ Réparer : dans l'appli, **Réglages → Google Agenda → Relier à nouveau**, 
 ### « Google ne répond pas pour le moment » reste affiché
 Touche **Synchroniser** et attends une minute. Si ça continue, regarde les journaux : <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/agenda/logs>, puis la ligne rouge la plus récente. `invalid_client` : le secret `GOOGLE_CLIENT_SECRET` est absent ou faux dans Supabase → Edge Functions → Secrets.
 
+### Un agenda « QG · … » n'apparaît pas dans le Calendrier de l'iPhone, ou un widget reste vide
+1. Google n'envoie pas les nouveaux agendas à l'iPhone tout seul. Ouvre <https://calendar.google.com/calendar/syncselect>, coche les agendas « QG », puis **Enregistrer** (fait pour les 5 agendas le 26 décembre 2026).
+2. Sur l'iPhone, app **Calendrier** → **Calendriers** : tire la liste vers le bas pour actualiser, et vérifie que l'agenda est coché.
+3. Un widget est aussi vide quand rien n'est prévu dans cette catégorie.
+
+### Je reçois chaque rappel en double sur l'iPhone
+Les apps Calendrier et Google Agenda préviennent toutes les deux. Garde Google Agenda, et coupe l'autre : **Réglages → Notifications → Calendrier**.
+
 ### J'ai supprimé un agenda « QG · … » dans Google
-Il est recréé tout seul au prochain changement d'une tâche de cette catégorie. Il faudra lui redonner sa couleur, et le choisir à nouveau dans le widget.
+Il est recréé tout seul au prochain changement d'une tâche de cette catégorie. Il faudra lui redonner sa couleur, le cocher pour l'iPhone (voir plus haut) et le choisir à nouveau dans le widget.
 
 ### Erreur `redirect_uri_mismatch` à la connexion Google
 L'adresse de retour dans Google Cloud ne correspond pas exactement à celle de Supabase.
