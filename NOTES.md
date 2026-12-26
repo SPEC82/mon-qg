@@ -18,7 +18,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 
 Prochaines actions : recevoir sur l'iPhone le rappel d'une tâche créée dans l'appli (étape 4), et faire le bilan 3 soirs de suite (étape 3 ; le message de fin donne la durée), puis dire ce qui gêne.
 
-- Bilan 1 :
+- Bilan 1 : fait le 26 décembre 2026 (durée à noter)
 - Bilan 2 :
 - Bilan 3 :
 
@@ -233,6 +233,12 @@ Touche **Synchroniser** et attends une minute. Si ça continue, regarde les jour
 1. Google n'envoie pas les nouveaux agendas à l'iPhone tout seul. Ouvre <https://calendar.google.com/calendar/syncselect>, coche les agendas « QG », puis **Enregistrer** (fait pour les 5 agendas le 26 décembre 2026).
 2. Sur l'iPhone, app **Calendrier** → **Calendriers** : tire la liste vers le bas pour actualiser, et vérifie que l'agenda est coché.
 3. Un widget est aussi vide quand rien n'est prévu dans cette catégorie.
+
+### Je n'ai pas reçu un rappel sur l'iPhone
+1. La tâche a-t-elle été cochée, supprimée ou reportée au bilan avant l'heure du rappel ? Dans ce cas, c'est normal : l'événement disparaît de Google Agenda, et son rappel avec lui.
+2. La tâche a-t-elle été créée moins de 20 minutes avant son heure ? Le rappel part 15 minutes avant : l'iPhone n'a pas le temps de le recevoir.
+3. L'événement est-il visible dans l'app Google Agenda de l'iPhone ? Sinon, ouvre le menu de l'app et vérifie que les agendas « QG » sont cochés, avec le bon compte.
+4. L'événement est visible mais rien ne sonne : **Réglages → Notifications → Google Agenda** (autoriser), et vérifie qu'aucun mode Concentration (Sommeil, Ne pas déranger) n'est actif.
 
 ### Je reçois chaque rappel en double sur l'iPhone
 Les apps Calendrier et Google Agenda préviennent toutes les deux. Garde Google Agenda, et coupe l'autre : **Réglages → Notifications → Calendrier**.
