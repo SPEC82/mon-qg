@@ -9,14 +9,18 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 0. Comptes gratuits | Terminée le 5 décembre 2026 (guide : [docs/etape-0-comptes.md](docs/etape-0-comptes.md)) |
 | 1. Squelette PWA, champ rapide, to-do en local | Terminée le 21 décembre 2026 (essayée sur l'iPhone) |
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
-| 3. Bilan du soir et report automatique | À faire |
+| 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
 | 4. Catégories et Google Agenda | À faire |
 | 5. Capture Siri et widgets | À faire |
 | 6. Habitudes, sport, courses | À faire |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaine action : étape 3 (bilan du soir), après accord.
+Prochaine action : faire le bilan 3 soirs de suite (le message de fin donne la durée), puis dire ce qui gêne.
+
+- Bilan 1 :
+- Bilan 2 :
+- Bilan 3 :
 
 ### Ce que fait l'appli à l'étape 1
 
@@ -34,6 +38,18 @@ Prochaine action : étape 3 (bilan du soir), après accord.
 - Échange à l'ouverture de l'appli, après chaque modification, et toutes les 30 secondes quand elle est affichée.
 - La même tâche modifiée sur deux appareils : la modification la plus récente gagne.
 - Le report automatique est calculé par chaque appareil et n'est pas envoyé : un appareil resté fermé ne peut donc pas décocher ce qui a été fait ailleurs. Conséquence pour l'étape 5 : le widget devra faire le même calcul.
+
+### Ce que fait l'appli à l'étape 3
+
+- **Bilan du soir** : proposé en haut d'Aujourd'hui à partir de l'heure réglée (20 h par défaut). L'après-midi, un lien discret permet de le faire en avance. Lien direct : <https://spec82.github.io/mon-qg/#bilan>.
+  1. Ce que j'ai fait, et ce que je peux encore cocher.
+  2. Ce qui reste : tout passe à demain ; un tap envoie une tâche dans l'Inbox. Après 3 reports : garder, planifier ou abandonner. Sans réponse, elle passe à demain comme les autres.
+  3. Les 3 priorités de demain, déjà choisies ; un tap sur l'étoile pour changer. On peut aussi en prendre une dans l'Inbox.
+- Un écran vide est sauté. Rien n'est modifié avant **Terminer**, sauf les tâches cochées.
+- Bilan pas fait : aucun message, les tâches passent au lendemain toutes seules.
+- **Mode léger** (Réglages) : un seul écran, le reste est automatique.
+- La journée finit à **4 h du matin** : un bilan fait à 0 h 30 compte pour la veille. Le report automatique attend donc 4 h, ce qui ne se voit pas dans les listes. Le widget (étape 5) devra suivre la même règle.
+- La notification du bilan arrivera à l'étape 4, avec Google Agenda.
 
 ## Mes objectifs pour la suite (18 décembre 2026)
 
@@ -96,8 +112,8 @@ py tools/dev-server.py
 ```
 
 Puis ouvre <http://localhost:5173> dans le navigateur. `Ctrl + C` dans PowerShell pour arrêter.
-Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide) et <http://localhost:5173/tests/sync-tests.html> (synchronisation). Tout doit être coché en vert.
-Attention : une fois connecté sur `localhost`, tu modifies tes vraies tâches.
+Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide), <http://localhost:5173/tests/sync-tests.html> (synchronisation) et <http://localhost:5173/tests/review-tests.html> (bilan). Tout doit être coché en vert.
+Attention : une fois connecté sur `localhost`, tu modifies tes vraies tâches. Pour essayer avec de fausses tâches, ouvre plutôt <http://127.0.0.1:5173> sans te connecter.
 
 ### Mettre en ligne une modification
 Fenêtre **PowerShell**, dans le dossier `mon-qg` :
@@ -126,17 +142,20 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 | `js/editor.js` | La fenêtre « Modifier la tâche » |
 | `js/settings.js` | L'écran Réglages |
 | `js/account.js` | La partie « Synchronisation » des réglages : connexion, état, déconnexion |
+| `js/review.js` | Les règles du bilan : quand le proposer, ce que devient chaque tâche, les priorités de demain |
+| `js/review-view.js` | Les 3 écrans du bilan |
 | `js/store.js` | Enregistre les tâches sur l'appareil, report automatique, liste de ce qui reste à envoyer |
 | `js/sync.js` | Décide quand échanger avec Supabase et dans quel ordre |
 | `js/supabase.js` | Parle à Supabase : connexion Google, lecture et envoi |
 | `supabase/etape-2-tables.sql` | Les tables et leur protection (déjà exécuté le 21 décembre 2026) |
+| `supabase/etape-3-reglages.sql` | La table des réglages (déjà exécuté le 26 décembre 2026) |
 | `js/config.js` | Catégories par défaut, mots-clés, priorités, adresse publique de Supabase |
 | `js/dates.js` | Calculs et affichage des dates en français |
 | `js/ui.js` | Petits outils d'affichage (message en bas de l'écran…) |
 | `sw.js` | Copie de l'appli sur l'appareil pour le mode hors connexion |
 | `manifest.webmanifest` | Nom, icône et couleurs de l'appli installée |
 | `icons/` | Icônes ; `tools/make-icons.ps1` les recrée |
-| `tests/` | Tests du champ rapide et de la synchronisation |
+| `tests/` | Tests du champ rapide, de la synchronisation et du bilan |
 | `tools/dev-server.py` | Serveur local pour tester sur le PC |
 
 ## Choix faits et pourquoi

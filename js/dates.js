@@ -29,6 +29,11 @@ export function todayISO(now = new Date()) {
   return toISODate(now);
 }
 
+// Jour local d'un instant enregistré ("2026-12-26T21:30:00.000Z" → "2026-12-26")
+export function dayOf(timestamp) {
+  return timestamp ? toISODate(new Date(timestamp)) : null;
+}
+
 // Ajoute (ou retire) des jours à une date
 export function addDays(date, days) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);

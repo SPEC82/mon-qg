@@ -3,12 +3,15 @@
 // js/sync.js échange ensuite ces données avec Supabase. Pour ça, le stockage retient
 // aussi ce qui reste à envoyer (« pending »).
 
-import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_ID, DEFAULT_DURATION_MIN } from './config.js';
+import {
+  DEFAULT_CATEGORIES, DEFAULT_CATEGORY_ID, DEFAULT_DURATION_MIN, DEFAULT_SETTINGS,
+} from './config.js';
 import { todayISO, daysBetween } from './dates.js';
 
 const KEYS = {
   tasks: 'qg.tasks',
   categories: 'qg.categories',
+  settings: 'qg.settings',
   pending: 'qg.pending', // identifiants des lignes modifiées, pas encore envoyées
   sync: 'qg.sync',       // compte connecté, et jusqu'où on a déjà reçu
 };
@@ -48,10 +51,18 @@ function prepareCategories(saved) {
   });
 }
 
+// Les réglages tiennent en une seule ligne, toujours nommée « main »
+function defaultSettings() {
+  return [{ id: 'main', ...DEFAULT_SETTINGS, updated_at: NEVER, deleted_at: null }];
+}
+
+// Rien à envoyer, pour chaque table
+const emptyPending = () => ({ tasks: [], categories: [], settings: [] });
+
 // Crée un stockage. L'appli utilise localStorage ; les tests utilisent une mémoire à part.
 export function createStore(storage) {
-  let rows = { tasks: [], categories: [] };
-  let pending = { tasks: [], categories: [] };
+  let rows = { tasks: [], categories: [], settings: [] };
+  let pending = emptyPending();
   let sync = { userId: null, cursors: {} };
   let onLocalChange = () => {};
 
@@ -79,9 +90,16 @@ export function createStore(storage) {
     rows = {
       tasks: read(KEYS.tasks, []),
       categories: prepareCategories(read(KEYS.categories, null)),
+      settings: read(KEYS.settings, null) ?? defaultSettings(),
     };
-    pending = { tasks: [], categories: [], ...read(KEYS.pending, {}) };
+    pending = { ...emptyPending(), ...read(KEYS.pending, {}) };
     sync = { userId: null, cursors: {}, ...read(KEYS.sync, {}) };
+    // Premier lancement avec des réglages : on les enregistre, et on les enverra
+    if (read(KEYS.settings, null) === null) {
+      pending.settings = ['main'];
+      saveRows('settings');
+      write(KEYS.pending, pending);
+    }
   }
 
   function saveRows(table) {
@@ -167,7 +185,7 @@ export function createStore(storage) {
   }
 
   // Report automatique : les tâches non faites d'un jour passé glissent à aujourd'hui,
-  // sans message. On compte les jours de report (utile pour le bilan, à l'étape 3).
+  // sans message. On compte les jours de report : le bilan s'en sert (js/review.js).
   // Chaque appareil fait le même calcul de son côté : ce n'est pas une modification à
   // envoyer. Sinon, un appareil resté fermé pourrait effacer ce qui a été coché ailleurs.
   function rollOverTasks(today = todayISO()) {
@@ -190,6 +208,16 @@ export function createStore(storage) {
     if (!category) return;
     Object.assign(category, { keywords, updated_at: nextTimestamp(category.updated_at) });
     commit('categories', category);
+  }
+
+  // ---------- Réglages ----------
+
+  const getSettings = () => rows.settings[0];
+
+  function updateSettings(changes) {
+    const settings = getSettings();
+    Object.assign(settings, changes, { updated_at: nextTimestamp(settings.updated_at) });
+    commit('settings', settings);
   }
 
   // ---------- Synchronisation (utilisé par js/sync.js) ----------
@@ -257,7 +285,7 @@ export function createStore(storage) {
     reload,
     getTasks, getTask, getCategories, getCategory,
     addTask, updateTask, removeTask, toggleDone, rollOverTasks,
-    saveCategoryKeywords,
+    saveCategoryKeywords, getSettings, updateSettings,
     beginSync, getCursor, applyRemote, getPending, countPending, markPushed,
     // Prévient js/sync.js à chaque modification faite sur cet appareil
     setLocalChangeListener(listener) { onLocalChange = listener; },

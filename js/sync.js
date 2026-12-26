@@ -5,7 +5,7 @@
 import store from './store.js';
 import * as supabase from './supabase.js';
 
-const TABLES = ['categories', 'tasks'];
+const TABLES = ['settings', 'categories', 'tasks'];
 const SEND_DELAY_MS = 400;          // petite attente après une modification
 const REFRESH_INTERVAL_MS = 30_000; // vérification régulière quand l'appli est affichée
 

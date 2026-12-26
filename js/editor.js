@@ -43,7 +43,10 @@ form.addEventListener('submit', (event) => {
     return;
   }
   const dueDate = fields.due_date.value || null;
+  const task = store.getTask(currentId);
   store.updateTask(currentId, {
+    // Déplacée à un autre jour : elle n'est plus une priorité choisie au bilan
+    is_top3: Boolean(task?.is_top3) && dueDate === task.due_date,
     title,
     due_date: dueDate,
     due_time: dueDate ? (fields.due_time.value || null) : null, // pas d'heure sans date

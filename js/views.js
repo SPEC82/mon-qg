@@ -3,9 +3,10 @@
 
 import store from './store.js';
 import { PRIORITY_RANK } from './config.js';
+import { isReviewTime, isReviewPossible, isReviewDone, reviewDays } from './review.js';
 import { escapeHtml, plural } from './ui.js';
 import {
-  todayISO, toISODate, fromISODate, addDays, daysBetween,
+  todayISO, toISODate, fromISODate, addDays, daysBetween, dayOf,
   formatDayLabel, formatLongDate, formatDayMonth,
 } from './dates.js';
 
@@ -16,7 +17,7 @@ const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5
 
 // Jour (AAAA-MM-JJ) où la tâche a été faite, en heure locale
 function doneDay(task) {
-  return task.done_at ? toISODate(new Date(task.done_at)) : null;
+  return dayOf(task.done_at);
 }
 
 // Une tâche faite reste visible (barrée) dans sa liste jusqu'au lendemain
@@ -76,7 +77,7 @@ function taskItem(task, { showDate = false, today = todayISO() } = {}) {
     </li>`;
 }
 
-function taskList(list, options) {
+export function taskList(list, options) {
   return `<ul class="task-list">${list.map((task) => taskItem(task, options)).join('')}</ul>`;
 }
 
@@ -93,7 +94,7 @@ function emptyState(title, text) {
   return `<div class="empty"><strong>${title}</strong>${text}</div>`;
 }
 
-function header(title, subtitle = '') {
+export function header(title, subtitle = '') {
   return `
     <header class="view-header">
       <h1>${title}</h1>
@@ -113,6 +114,27 @@ function watchFoldables(container) {
 
 // ---------- Vues ----------
 
+// Le bilan du soir, dans la vue Aujourd'hui : bien visible à l'heure réglée, discret avant
+function reviewLink(settings) {
+  if (isReviewTime(settings)) {
+    return `
+      <a class="review-card" href="#bilan">
+        <strong>Bilan du soir</strong>
+        <span>${settings.light_mode ? '1 écran' : '3 écrans au maximum'} · Commencer</span>
+      </a>`;
+  }
+  return isReviewPossible(settings) ? '<a class="quiet-link" href="#bilan">Faire mon bilan maintenant</a>' : '';
+}
+
+// Une fois le bilan fait : les priorités de demain
+function tomorrowSection(all) {
+  const { nextDay } = reviewDays();
+  const top = all
+    .filter((task) => task.status === 'todo' && task.is_top3 && task.due_date === nextDay)
+    .sort(compareForToday);
+  return top.length ? `<h2 class="section-title">Demain en priorité</h2>${taskList(top)}` : '';
+}
+
 // Aujourd'hui : 3 priorités en haut, le reste replié
 function renderToday(container) {
   const today = todayISO();
@@ -124,8 +146,13 @@ function renderToday(container) {
   const others = tasks.slice(3);
   const doneToday = all.filter((task) => task.status === 'done' && doneDay(task) === today).length;
 
+  const settings = store.getSettings();
+  const reviewed = isReviewDone(settings) && reviewDays().day === today;
+
   let body;
-  if (tasks.length === 0) {
+  if (tasks.length === 0 && reviewed) {
+    body = '<p class="hint">Bilan fait. Bonne soirée !</p>';
+  } else if (tasks.length === 0) {
     body = emptyState("Rien de prévu aujourd'hui.", 'Ajoute une tâche avec le champ du haut.');
   } else {
     body = `
@@ -138,7 +165,11 @@ function renderToday(container) {
     ? `<p class="done-count">✓ ${plural(doneToday, 'tâche')} ${doneToday > 1 ? 'faites' : 'faite'} aujourd'hui</p>`
     : '';
 
-  container.innerHTML = header("Aujourd'hui", formatLongDate(today)) + body + doneLine;
+  const link = reviewLink(settings);
+  const reviewFirst = isReviewTime(settings);
+  container.innerHTML = header("Aujourd'hui", formatLongDate(today))
+    + (reviewFirst ? link : '') + body + doneLine
+    + (reviewed ? tomorrowSection(all) : '') + (reviewFirst ? '' : link);
 }
 
 // 7 jours : de demain à dans 7 jours, jour par jour. Ce qui est plus loin est replié.

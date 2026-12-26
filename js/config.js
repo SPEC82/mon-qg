@@ -42,6 +42,15 @@ export const DEFAULT_CATEGORY_ID = 'perso';
 // Durée d'une tâche si rien n'est précisé (en minutes)
 export const DEFAULT_DURATION_MIN = 30;
 
+// Réglages de départ (modifiables dans l'écran Réglages)
+export const DEFAULT_SETTINGS = {
+  review_time: '20:00',      // heure du bilan du soir
+  light_mode: false,         // mode léger : bilan réduit à un seul écran
+  reminder_minutes: 15,      // étape 4 : rappel avant une tâche avec une heure
+  timezone: 'Europe/Paris',  // étape 4
+  last_review_day: null,     // jour du dernier bilan fait
+};
+
 // Noms des priorités, affichés à l'écran
 export const PRIORITY_LABELS = {
   low: 'basse',

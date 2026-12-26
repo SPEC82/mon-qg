@@ -19,7 +19,7 @@ function fakeStorage(initial = {}) {
 
 // Fausse base : garde la version la plus récente, et date chaque arrivée
 function fakeDatabase() {
-  const tables = { tasks: new Map(), categories: new Map() };
+  const tables = { settings: new Map(), tasks: new Map(), categories: new Map() };
   let clock = 0;
   return {
     offline: false,
@@ -170,6 +170,22 @@ const TESTS = {
     await sync(phone); await sync(pc); await sync(phone);
     equal([phone, pc].map((d) => d.getCategory('sport').keywords), [['escalade'], ['escalade']], 'mots-clés');
     equal(pc.getCategories().map((c) => c.id), ['pro', 'etudes', 'sport', 'perso'], 'ordre');
+  },
+
+  "Les réglages et le bilan fait passent d'un appareil à l'autre": async () => {
+    const { phone, pc, sync } = setup();
+    phone.updateSettings({ review_time: '21:15', light_mode: true, last_review_day: today });
+    await sync(phone); await sync(pc); await sync(phone);
+    const read = ({ review_time, light_mode, last_review_day }) => [review_time, light_mode, last_review_day];
+    equal([phone, pc].map((d) => read(d.getSettings())), [['21:15', true, today], ['21:15', true, today]], 'réglages');
+  },
+
+  "Un nouvel appareil n'écrase pas les réglages déjà faits": async () => {
+    const { database, phone, sync } = setup();
+    phone.updateSettings({ review_time: '21:15' });
+    await sync(phone); await wait();
+    await sync(createStore(fakeStorage()));
+    equal(database.tables.settings.get('main').review_time, '21:15', 'heure en base');
   },
 
   'Sans changement, rien n\'est renvoyé': async () => {

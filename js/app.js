@@ -6,16 +6,21 @@ import { parseQuickInput, summarize } from './parser.js';
 import { renderList } from './views.js';
 import { renderSettings } from './settings.js';
 import { openEditor } from './editor.js';
+import { renderReview } from './review-view.js';
+import { isReviewTime, reviewDays } from './review.js';
 import { renderAccount } from './account.js';
 import { startSync } from './sync.js';
 import { showToast } from './ui.js';
 import { todayISO } from './dates.js';
 
 // Les vues, repérées par la fin de l'adresse : …/mon-qg/#inbox
-const VIEWS = ['aujourdhui', 'semaine', 'inbox', 'fait', 'reglages'];
+// (#bilan n'a pas d'onglet : on y va depuis Aujourd'hui, ou par un lien direct)
+const VIEWS = ['aujourdhui', 'semaine', 'inbox', 'fait', 'reglages', 'bilan'];
 
 const main = document.getElementById('view');
 let renderedDay = todayISO();
+let rolledDay = reviewDays().day;
+let reviewWasDue = isReviewTime(store.getSettings());
 
 function currentView() {
   const name = location.hash.slice(1);
@@ -26,23 +31,34 @@ function currentView() {
 function render() {
   const view = currentView();
   for (const link of document.querySelectorAll('.tabbar a')) {
-    const active = link.dataset.view === view;
+    const active = link.dataset.view === (view === 'bilan' ? 'aujourdhui' : view);
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (view === 'reglages') renderSettings(main);
+  else if (view === 'bilan') renderReview(main);
   else renderList(view, main);
 }
 
-// Nouveau jour (minuit passé, ou appli rouverte le lendemain) :
-// les tâches non faites glissent à aujourd'hui, sans message.
-function refreshIfNewDay() {
+// Nouveau jour (minuit passé, ou appli rouverte le lendemain) : la vue change de date.
+// Les tâches non faites glissent au nouveau jour, sans message. Le calcul attend 4 h du
+// matin, pour qu'un bilan fait après minuit voie encore toute la journée.
+// Heure du bilan atteinte : la vue Aujourd'hui le propose.
+function rollOver() {
+  rolledDay = reviewDays().day;
+  store.rollOverTasks(rolledDay);
+}
+
+function refreshWithClock() {
   const today = todayISO();
-  if (today === renderedDay) return;
+  const reviewIsDue = isReviewTime(store.getSettings());
+  const newDay = today !== renderedDay || reviewDays().day !== rolledDay;
+  if (!newDay && reviewIsDue === reviewWasDue) return;
   renderedDay = today;
-  store.rollOverTasks(today);
-  render();
+  reviewWasDue = reviewIsDue;
+  if (newDay) rollOver();
+  if (newDay || currentView() === 'aujourdhui') render();
 }
 
 // ---------- Champ rapide ----------
@@ -94,7 +110,7 @@ main.addEventListener('click', (event) => {
 
 // ---------- Démarrage ----------
 
-store.rollOverTasks(renderedDay);
+rollOver();
 render();
 
 // ---------- Synchronisation ----------
@@ -120,9 +136,11 @@ startSync({
   },
   // Des données sont arrivées d'un autre appareil
   onDataChange() {
-    store.rollOverTasks();
-    // Ne pas effacer un texte en cours de frappe dans les réglages
-    if (!main.contains(document.activeElement) || document.activeElement.tagName !== 'TEXTAREA') render();
+    rollOver();
+    // Ne pas effacer un texte ou une date en cours de saisie
+    const typing = main.contains(document.activeElement)
+      && document.activeElement.matches('textarea, input[type="time"], input[type="date"]');
+    if (!typing) render();
   },
 });
 
@@ -131,10 +149,10 @@ startSync({
 window.addEventListener('hashchange', render);
 // Retour sur l'appli (iPhone : appli rouverte depuis l'écran d'accueil)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') refreshIfNewDay();
+  if (document.visibilityState === 'visible') refreshWithClock();
 });
-// Appli laissée ouverte sur le PC : vérifie chaque minute si on a changé de jour
-setInterval(refreshIfNewDay, 60 * 1000);
+// Appli laissée ouverte sur le PC : regarde l'heure chaque minute
+setInterval(refreshWithClock, 60 * 1000);
 
 // Demande au navigateur de ne pas effacer les données de l'appli
 navigator.storage?.persist?.().catch(() => {});

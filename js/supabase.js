@@ -14,6 +14,11 @@ const REQUEST_TIMEOUT_MS = 15 * 1000;
 
 // Pour chaque table : les colonnes échangées, et ce qui identifie une ligne
 const TABLES = {
+  settings: {
+    key: 'user_id,id',
+    columns: ['id', 'review_time', 'light_mode', 'reminder_minutes', 'timezone', 'last_review_day',
+      'updated_at', 'deleted_at'],
+  },
   categories: {
     key: 'user_id,id',
     columns: ['id', 'name', 'color', 'keywords', 'sort_order', 'updated_at', 'deleted_at'],
@@ -27,6 +32,7 @@ const TABLES = {
 };
 
 const TIMESTAMPS = ['created_at', 'updated_at', 'deleted_at', 'done_at'];
+const TIMES = ['due_time', 'review_time'];
 
 // ---------- Chargement ----------
 
@@ -101,7 +107,7 @@ export function fromDatabase(table, row) {
   for (const column of TABLES[table].columns) {
     const value = row[column];
     if (value && TIMESTAMPS.includes(column)) local[column] = new Date(value).toISOString();
-    else if (value && column === 'due_time') local[column] = value.slice(0, 5); // 18:00:00 → 18:00
+    else if (value && TIMES.includes(column)) local[column] = value.slice(0, 5); // 18:00:00 → 18:00
     else local[column] = value;
   }
   return local;
