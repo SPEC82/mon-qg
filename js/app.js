@@ -9,7 +9,9 @@ import { openEditor } from './editor.js';
 import { renderReview } from './review-view.js';
 import { isReviewTime, reviewDays } from './review.js';
 import { renderAccount } from './account.js';
-import { startSync } from './sync.js';
+import { startSync, syncNow } from './sync.js';
+import { getAgenda, addAppointment, findConflict } from './agenda.js';
+import { renderAgenda } from './agenda-view.js';
 import { showToast } from './ui.js';
 import { todayISO } from './dates.js';
 
@@ -65,31 +67,70 @@ function refreshWithClock() {
 
 const form = document.getElementById('capture-form');
 const input = document.getElementById('capture-input');
+const details = document.getElementById('capture-details');
 const preview = document.getElementById('capture-preview');
+const eventButton = document.getElementById('capture-event');
+let isAppointment = false; // bouton « Événement » : un rendez-vous, pas une tâche
 
 function parseInput() {
   return parseQuickInput(input.value.trim(), { categories: store.getCategories() });
 }
 
-// Pendant la frappe : affiche ce qui a été compris
-input.addEventListener('input', () => {
-  if (!input.value.trim()) {
-    preview.hidden = true;
+// Résumé d'un rendez-vous : « Vendredi 18:00 · Pro » (sans priorité)
+const summarizeAppointment = (parsed) => summarize(parsed, store.getCategories()).split(' · ').slice(0, -1).join(' · ');
+
+// Pendant la frappe : affiche ce qui a été compris, et si le créneau est déjà pris
+function updatePreview() {
+  const isEmpty = !input.value.trim();
+  if (isEmpty) isAppointment = false;
+  details.hidden = isEmpty;
+  eventButton.hidden = !getAgenda().connected;
+  eventButton.setAttribute('aria-pressed', isAppointment);
+  if (isEmpty) return;
+  const parsed = parseInput();
+  const conflict = findConflict(parsed, store.getTasks());
+  const summary = isAppointment ? summarizeAppointment(parsed) : summarize(parsed, store.getCategories());
+  preview.textContent = summary + (conflict ? ` · déjà pris : ${conflict}` : '');
+}
+
+input.addEventListener('input', updatePreview);
+eventButton.addEventListener('click', () => {
+  isAppointment = !isAppointment;
+  updatePreview();
+  input.focus();
+});
+
+function clearCapture() {
+  input.value = '';
+  updatePreview();
+}
+
+// Un rendez-vous part directement dans Google Agenda
+function submitAppointment(parsed) {
+  if (!parsed.due_date) {
+    showToast('Pour un événement, ajoute une date : « demain 14h ».');
     return;
   }
-  preview.textContent = summarize(parseInput(), store.getCategories());
-  preview.hidden = false;
-});
+  addAppointment({
+    title: parsed.title, date: parsed.due_date, time: parsed.due_time, category_id: parsed.category_id,
+  });
+  showToast(`Dans Google Agenda : ${parsed.title} · ${summarizeAppointment(parsed).split(' · ')[0]}`);
+  clearCapture();
+  syncNow();
+}
 
 // Validation (bouton + ou touche Entrée)
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!input.value.trim()) return;
   const parsed = parseInput();
+  if (isAppointment) {
+    submitAppointment(parsed);
+    return;
+  }
   const task = store.addTask({ ...parsed, source: 'app' });
   const when = summarize(parsed, store.getCategories()).split(' · ')[0];
-  input.value = '';
-  preview.hidden = true;
+  clearCapture();
   showToast(`Ajouté : ${task.title} · ${when}`);
   render();
 });
@@ -116,6 +157,16 @@ render();
 // ---------- Synchronisation ----------
 
 const syncHint = document.getElementById('sync-hint');
+let signedOut = false;
+
+// La ligne discrète sous le champ rapide : seulement s'il y a quelque chose à faire
+function updateHint() {
+  const { expired } = getAgenda();
+  syncHint.hidden = !signedOut && !expired;
+  syncHint.textContent = signedOut
+    ? 'Tâches sur cet appareil seulement · Se connecter'
+    : "Google Agenda n'est plus relié · Réparer";
+}
 
 // Retour de la page de connexion Google : l'adresse contient « code » (réussi) ou « error »
 const returnParams = new URLSearchParams(location.search);
@@ -130,8 +181,10 @@ function announceSignIn(status) {
 
 startSync({
   onStatusChange(status) {
-    syncHint.hidden = status.name !== 'signed-out';
+    signedOut = status.name === 'signed-out';
+    updateHint();
     renderAccount();
+    renderAgenda();
     announceSignIn(status);
   },
   // Des données sont arrivées d'un autre appareil
@@ -139,8 +192,15 @@ startSync({
     rollOver();
     // Ne pas effacer un texte ou une date en cours de saisie
     const typing = main.contains(document.activeElement)
-      && document.activeElement.matches('textarea, input[type="time"], input[type="date"]');
+      && document.activeElement.matches('textarea, select, input:not([type="checkbox"])');
     if (!typing) render();
+  },
+  // Google Agenda a répondu
+  onAgendaChange(result) {
+    updateHint();
+    renderAgenda();
+    if (result === 'linked') showToast('Google Agenda est relié');
+    if (result === 'refused') showToast("Il manque la permission de l'agenda");
   },
 });
 

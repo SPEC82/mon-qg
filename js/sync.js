@@ -4,10 +4,12 @@
 
 import store from './store.js';
 import * as supabase from './supabase.js';
+import * as agenda from './agenda.js';
 
 const TABLES = ['settings', 'categories', 'tasks'];
 const SEND_DELAY_MS = 400;          // petite attente après une modification
 const REFRESH_INTERVAL_MS = 30_000; // vérification régulière quand l'appli est affichée
+const LOCKED_DELAY_MS = 5_000;      // l'autre appareil met Google Agenda à jour : on repasse après
 
 // Un échange complet. Renvoie true si des données ont changé ici.
 // « remote » et « localStore » sont passés en paramètres pour pouvoir tester sans réseau.
@@ -32,6 +34,7 @@ export async function syncAll(remote, localStore, userId) {
 let status = { name: 'starting', email: null, lastSync: null };
 let onStatusChange = () => {};
 let onDataChange = () => {};
+let onAgendaChange = () => {};
 
 export const getSyncStatus = () => status;
 
@@ -61,9 +64,13 @@ export async function syncNow() {
       return;
     }
     setStatus({ name: 'syncing', email: user.email });
+    if (store.countPending() > 0) agenda.noteChanges();
     const changed = await syncAll(supabase, store, user.id);
     setStatus({ name: 'ok', lastSync: new Date() });
     if (changed) onDataChange();
+    const result = await agenda.syncAgenda();
+    onAgendaChange(result);
+    if (result === 'locked') timer = setTimeout(syncNow, LOCKED_DELAY_MS);
   } catch (error) {
     console.warn('Synchronisation reportée', error);
     // Erreur avec un code : Supabase a répondu, mais a refusé. Sinon : pas de réseau.
@@ -86,6 +93,7 @@ function syncSoon() {
 export function startSync(listeners) {
   onStatusChange = listeners.onStatusChange;
   onDataChange = listeners.onDataChange;
+  onAgendaChange = listeners.onAgendaChange;
 
   store.setLocalChangeListener(() => {
     onStatusChange(status);
@@ -94,7 +102,7 @@ export function startSync(listeners) {
   window.addEventListener('online', syncNow);
   // Appli rouverte : on récupère les nouveautés. Appli quittée : on envoie sans attendre.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' || store.countPending() > 0) syncNow();
+    if (document.visibilityState === 'visible' || store.countPending() > 0 || agenda.getAgenda().dirty) syncNow();
   });
   setInterval(() => {
     if (document.visibilityState === 'visible') syncNow();
@@ -103,6 +111,7 @@ export function startSync(listeners) {
   window.addEventListener('storage', (event) => {
     if (!event.key?.startsWith('qg.')) return;
     store.reload();
+    agenda.reload();
     onDataChange();
   });
   syncNow();
@@ -111,8 +120,10 @@ export function startSync(listeners) {
 // ---------- Connexion ----------
 
 export const signIn = () => supabase.signInWithGoogle();
+export const linkAgenda = () => supabase.signInWithGoogle({ withAgenda: true });
 
 export async function signOut() {
   await supabase.signOut();
+  agenda.forgetState();
   setStatus({ name: 'signed-out', email: null });
 }

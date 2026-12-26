@@ -101,9 +101,21 @@ button { cursor: pointer; }
   stroke-linecap: round;
 }
 
-.capture-preview {
+.capture-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   max-width: 640px;
   margin: 8px auto 0;
+}
+
+.capture-details[hidden], .pill[hidden] { display: none; }
+.capture-details .pill { margin: 0; }
+
+.capture-preview {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   padding: 0 4px;
   color: var(--muted);
   font-size: 15px;
@@ -456,6 +468,29 @@ button { cursor: pointer; }
 
 .btn-wide { width: 100%; margin: 0; }
 
+.agenda-status { margin: 2px 0 8px; font-size: 15px; }
+
+/* Catégories : pastille de couleur et nom modifiables */
+.category-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.category-head input[type="color"] { flex: none; width: 44px; height: 44px; padding: 6px; border: 0; background: none; }
+.category-head input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 600;
+}
+.setting-row select {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
 .setting-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .setting-help { margin: 8px 0 2px; font-size: 15px; }
 
@@ -500,7 +535,6 @@ button { cursor: pointer; }
 
 .card { padding: 12px 14px; border-radius: var(--radius); background: var(--surface); }
 
-.category-name { display: flex; align-items: center; margin-bottom: 8px; font-weight: 600; }
 
 .card textarea {
   width: 100%;

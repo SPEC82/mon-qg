@@ -203,10 +203,11 @@ export function createStore(storage) {
 
   // ---------- Catégories ----------
 
-  function saveCategoryKeywords(categoryId, keywords) {
-    const category = getCategory(categoryId);
+  // Change le nom, la couleur ou les mots-clés
+  function updateCategory(id, changes) {
+    const category = getCategory(id);
     if (!category) return;
-    Object.assign(category, { keywords, updated_at: nextTimestamp(category.updated_at) });
+    Object.assign(category, changes, { updated_at: nextTimestamp(category.updated_at) });
     commit('categories', category);
   }
 
@@ -285,7 +286,7 @@ export function createStore(storage) {
     reload,
     getTasks, getTask, getCategories, getCategory,
     addTask, updateTask, removeTask, toggleDone, rollOverTasks,
-    saveCategoryKeywords, getSettings, updateSettings,
+    updateCategory, getSettings, updateSettings,
     beginSync, getCursor, applyRemote, getPending, countPending, markPushed,
     // Prévient js/sync.js à chaque modification faite sur cet appareil
     setLocalChangeListener(listener) { onLocalChange = listener; },

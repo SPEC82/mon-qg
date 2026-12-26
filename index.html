@@ -30,10 +30,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </form>
-    <p id="capture-preview" class="capture-preview" aria-live="polite" hidden></p>
+    <div id="capture-details" class="capture-details" hidden>
+      <p id="capture-preview" class="capture-preview" aria-live="polite"></p>
+      <!-- Pour un rendez-vous (pas une tâche) : visible quand Google Agenda est relié -->
+      <button id="capture-event" class="pill" type="button" aria-pressed="false" hidden>Événement</button>
+    </div>
   </header>
 
-  <!-- Visible seulement si l'appareil n'est pas connecté -->
+  <!-- Visible seulement si l'appareil n'est pas connecté, ou si Google Agenda n'est plus relié -->
   <a id="sync-hint" class="sync-hint" href="#reglages" hidden>Tâches sur cet appareil seulement · Se connecter</a>
 
   <!-- Vue en cours (remplie par js/views.js ou js/settings.js) -->

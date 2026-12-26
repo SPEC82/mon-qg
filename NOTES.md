@@ -10,13 +10,13 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 1. Squelette PWA, champ rapide, to-do en local | Terminée le 21 décembre 2026 (essayée sur l'iPhone) |
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
-| 4. Catégories et Google Agenda | À faire |
+| 4. Catégories et Google Agenda | En cours : en ligne depuis le 26 décembre 2026, rappel à recevoir sur l'iPhone |
 | 5. Capture Siri et widgets | À faire |
 | 6. Habitudes, sport, courses | À faire |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaine action : faire le bilan 3 soirs de suite (le message de fin donne la durée), puis dire ce qui gêne.
+Prochaines actions : recevoir sur l'iPhone le rappel d'une tâche créée dans l'appli (étape 4), et faire le bilan 3 soirs de suite (étape 3 ; le message de fin donne la durée), puis dire ce qui gêne.
 
 - Bilan 1 :
 - Bilan 2 :
@@ -49,7 +49,20 @@ Prochaine action : faire le bilan 3 soirs de suite (le message de fin donne la d
 - Bilan pas fait : aucun message, les tâches passent au lendemain toutes seules.
 - **Mode léger** (Réglages) : un seul écran, le reste est automatique.
 - La journée finit à **4 h du matin** : un bilan fait à 0 h 30 compte pour la veille. Le report automatique attend donc 4 h, ce qui ne se voit pas dans les listes. Le widget (étape 5) devra suivre la même règle.
-- La notification du bilan arrivera à l'étape 4, avec Google Agenda.
+- La notification du bilan vient de Google Agenda (étape 4).
+
+### Ce que fait l'appli à l'étape 4
+
+- Réglages → **Relier Google Agenda** : à faire une seule fois, sur un seul appareil. Les autres suivent.
+- L'appli crée 5 agendas dans Google : « QG · Pro », « QG · Études », « QG · Sport », « QG · Perso » et « QG · Bilan ».
+- Une tâche avec une date devient un événement dans l'agenda de sa catégorie. Avec une heure : rappel 15 minutes avant (réglable). Sans heure : événement sur la journée, rappel la veille à 20 h. Sans date : rien dans l'agenda.
+- Tâche modifiée : l'événement suit en quelques secondes. Tâche faite ou supprimée : l'événement disparaît.
+- **Sens unique** : une tâche se modifie dans l'appli, pas dans Google Agenda. Un changement fait dans Google n'est pas vu par l'appli, et sera écrasé si la tâche change.
+- Bouton **Événement** (sous le champ rapide) : il devient noir, puis **+** valide. Crée un rendez-vous directement dans Google Agenda (1 heure, rappel comme les tâches). Il n'est pas gardé dans l'appli : pour le modifier ou le supprimer, passe par Google Agenda.
+- « déjà pris : … » dans la ligne d'aperçu quand le créneau est occupé. Simple information, jamais un blocage.
+- Le bilan du soir est un événement quotidien dans « QG · Bilan », à l'heure réglée.
+- Nom et couleur des catégories modifiables dans Réglages. Le nom de l'agenda suit ; sa couleur se règle dans Google Agenda.
+- Pas encore possible : ajouter ou supprimer une catégorie.
 
 ## Mes objectifs pour la suite (18 décembre 2026)
 
@@ -99,7 +112,7 @@ Le but : un traqueur simple pour mieux m'organiser, sans que ce soit complexe. �
 Aucun secret dans ce dossier ni sur GitHub. Ils sont dans ton gestionnaire de mots de passe (ou un dossier hors de `mon-qg`) :
 
 - mot de passe de la base Supabase ;
-- secret du client Google (le premier secret, passé par erreur dans le chat, a été supprimé le 5 décembre 2026 et remplacé) ;
+- secret du client Google, aussi enregistré dans Supabase → Edge Functions → Secrets, sous le nom `GOOGLE_CLIENT_SECRET` (le premier secret, passé par erreur dans le chat, a été supprimé le 5 décembre 2026 et remplacé) ;
 - codes de secours GitHub.
 
 ## Lancer et mettre en ligne l'appli
@@ -112,7 +125,7 @@ py tools/dev-server.py
 ```
 
 Puis ouvre <http://localhost:5173> dans le navigateur. `Ctrl + C` dans PowerShell pour arrêter.
-Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide), <http://localhost:5173/tests/sync-tests.html> (synchronisation) et <http://localhost:5173/tests/review-tests.html> (bilan). Tout doit être coché en vert.
+Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide), <http://localhost:5173/tests/sync-tests.html> (synchronisation), <http://localhost:5173/tests/review-tests.html> (bilan) et <http://localhost:5173/tests/agenda-tests.html> (Google Agenda). Tout doit être coché en vert.
 Attention : une fois connecté sur `localhost`, tu modifies tes vraies tâches. Pour essayer avec de fausses tâches, ouvre plutôt <http://127.0.0.1:5173> sans te connecter.
 
 ### Mettre en ligne une modification
@@ -125,6 +138,13 @@ git push
 ```
 
 GitHub Pages met l'appli à jour en 1 à 2 minutes sur <https://spec82.github.io/mon-qg/>.
+
+### Modifier la fonction « agenda » (chez Supabase)
+`git push` ne met pas à jour cette partie : elle vit chez Supabase.
+1. Modifie `supabase/functions/agenda/index.ts` ou `plan.js` sur le PC, et vérifie les tests de Google Agenda.
+2. Ouvre <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/agenda/code>, choisis le même fichier, remplace tout son contenu par le tien.
+3. **Deploy updates**, puis confirme.
+Si ça ne marche plus : onglet **Logs** de la même page, la ligne rouge donne la raison.
 
 ### Installer l'appli sur l'iPhone
 Dans **Safari** : ouvre <https://spec82.github.io/mon-qg/> → bouton **Partager** → **Sur l'écran d'accueil** → **Ajouter**.
@@ -144,18 +164,24 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 | `js/account.js` | La partie « Synchronisation » des réglages : connexion, état, déconnexion |
 | `js/review.js` | Les règles du bilan : quand le proposer, ce que devient chaque tâche, les priorités de demain |
 | `js/review-view.js` | Les 3 écrans du bilan |
+| `js/agenda.js` | Google Agenda côté appli : quand l'appeler, rendez-vous en attente, créneaux déjà pris |
+| `js/agenda-view.js` | La partie « Google Agenda » des réglages : relier, état, choix du rappel |
 | `js/store.js` | Enregistre les tâches sur l'appareil, report automatique, liste de ce qui reste à envoyer |
 | `js/sync.js` | Décide quand échanger avec Supabase et dans quel ordre |
 | `js/supabase.js` | Parle à Supabase : connexion Google, lecture et envoi |
 | `supabase/etape-2-tables.sql` | Les tables et leur protection (déjà exécuté le 21 décembre 2026) |
 | `supabase/etape-3-reglages.sql` | La table des réglages (déjà exécuté le 26 décembre 2026) |
+| `supabase/etape-4-agenda.sql` | Les tables de Google Agenda, illisibles depuis un navigateur (déjà exécuté le 26 décembre 2026) |
+| `supabase/etape-4-nuit.sql` | Mise à jour automatique chaque nuit. **Pas encore exécuté** : à décider |
+| `supabase/functions/agenda/index.ts` | La fonction qui parle à Google Agenda. Elle tourne chez Supabase |
+| `supabase/functions/agenda/plan.js` | Les calculs de cette fonction : quel événement, quel agenda, quel rappel |
 | `js/config.js` | Catégories par défaut, mots-clés, priorités, adresse publique de Supabase |
 | `js/dates.js` | Calculs et affichage des dates en français |
 | `js/ui.js` | Petits outils d'affichage (message en bas de l'écran…) |
 | `sw.js` | Copie de l'appli sur l'appareil pour le mode hors connexion |
 | `manifest.webmanifest` | Nom, icône et couleurs de l'appli installée |
 | `icons/` | Icônes ; `tools/make-icons.ps1` les recrée |
-| `tests/` | Tests du champ rapide, de la synchronisation et du bilan |
+| `tests/` | Tests du champ rapide, de la synchronisation, du bilan et de Google Agenda |
 | `tools/dev-server.py` | Serveur local pour tester sur le PC |
 
 ## Choix faits et pourquoi
@@ -166,7 +192,10 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 - **Bibliothèque `supabase-js` 2.121.0** (gratuite), chargée depuis jsDelivr en version figée, avec une empreinte qui bloque un fichier modifié. Pour changer de version : `js/config.js` (adresse et empreinte) et `sw.js` (adresse).
 - **Connexion par e-mail désactivée dans Supabase** : seul Google reste, et le mode personnel n'accepte que ton compte.
 - **Adresses de retour autorisées dans Supabase** (Authentication → URL Configuration) : `https://spec82.github.io/mon-qg/` et `http://localhost:5173/`.
-- À décider à l'étape 4 : la permission Google Agenda demandée. `calendar.app.created` (accès seulement aux agendas créés par l'appli) serait plus sûr que `calendar` (tout ton agenda), s'il suffit pour nos besoins. Attention : pour repérer les superpositions avec l'agenda Google principal, il faut aussi pouvoir lire ses créneaux occupés. Chercher la permission la plus limitée qui le permet.
+- **Permissions Google Agenda les plus limitées** : `calendar.app.created` (seulement les agendas créés par l'appli) et `calendar.freebusy` (heures occupées de l'agenda principal, jamais le contenu). Conséquence constatée le 26 décembre 2026 : Google refuse de changer la couleur d'un agenda (erreur 401), alors que sa documentation dit le contraire. Les couleurs se règlent donc une fois à la main.
+- **Tables à part pour Google** (`google_tokens`, `google_calendars`, `google_events`) au lieu des colonnes `gcal_event_id`, `sync_state`, `gcal_calendar_id` et `review_gcal_event_id` prévues dans CLAUDE.md : aucun navigateur ne peut les lire, et l'appli n'a pas à s'en occuper. Les colonnes existent encore mais ne servent pas.
+- **Agenda « QG · Bilan » séparé** : le rappel quotidien n'encombre pas les widgets des catégories.
+- **L'autorisation Google ne reste pas sur l'appareil** : l'appli l'envoie à Supabase juste après la connexion, puis l'efface.
 
 ## Pannes courantes
 
@@ -195,7 +224,13 @@ En mode personnel, l'autorisation n'expire pas au bout de 7 jours. Elle peut qua
 - l'appli n'a pas utilisé Google pendant 6 mois ;
 - tu as changé le mot de passe de ton compte Google.
 
-Réparer : déconnecte-toi de l'appli et reconnecte-toi avec Google (la marche à suivre exacte sera ajoutée à l'étape 4).
+Réparer : dans l'appli, **Réglages → Google Agenda → Relier à nouveau**, coche toutes les cases sur la page de Google. Tes tâches ne sont pas perdues.
+
+### « Google ne répond pas pour le moment » reste affiché
+Touche **Synchroniser** et attends une minute. Si ça continue, regarde les journaux : <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/agenda/logs>, puis la ligne rouge la plus récente. `invalid_client` : le secret `GOOGLE_CLIENT_SECRET` est absent ou faux dans Supabase → Edge Functions → Secrets.
+
+### J'ai supprimé un agenda « QG · … » dans Google
+Il est recréé tout seul au prochain changement d'une tâche de cette catégorie. Il faudra lui redonner sa couleur, et le choisir à nouveau dans le widget.
 
 ### Erreur `redirect_uri_mismatch` à la connexion Google
 L'adresse de retour dans Google Cloud ne correspond pas exactement à celle de Supabase.

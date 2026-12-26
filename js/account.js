@@ -1,6 +1,7 @@
 // Partie « Synchronisation » des réglages : se connecter, voir l'état, se déconnecter.
 
 import store from './store.js';
+import { checkNow } from './agenda.js';
 import { getSyncStatus, syncNow, signIn, signOut } from './sync.js';
 import { escapeHtml, plural, showToast } from './ui.js';
 
@@ -55,7 +56,10 @@ const ACTIONS = {
     if (!confirm('Te déconnecter ? Tes tâches restent sur cet appareil.')) return;
     await signOut();
   },
-  sync: syncNow,
+  sync: () => {
+    checkNow();
+    return syncNow();
+  },
 };
 
 document.addEventListener('click', async (event) => {

@@ -1,7 +1,8 @@
-// Écran Réglages : synchronisation, bilan du soir et mots-clés des catégories.
+// Écran Réglages : synchronisation, Google Agenda, bilan du soir et catégories.
 
 import store from './store.js';
 import { renderAccount } from './account.js';
+import { renderAgenda } from './agenda-view.js';
 import { escapeHtml, showToast } from './ui.js';
 
 export function renderSettings(container) {
@@ -13,6 +14,9 @@ export function renderSettings(container) {
 
     <h2 class="section-title">Synchronisation</h2>
     <section id="account"></section>
+
+    <h2 class="section-title">Google Agenda</h2>
+    <section id="agenda"></section>
 
     <h2 class="section-title">Bilan du soir</h2>
     <div class="card">
@@ -26,17 +30,18 @@ export function renderSettings(container) {
         demain et les priorités sont choisies toutes seules.</p>
     </div>
 
-    <h2 class="section-title">Catégories et mots-clés</h2>
-    <p class="hint">Une tâche qui contient un de ces mots va dans la catégorie.
+    <h2 class="section-title">Catégories</h2>
+    <p class="hint">Touche la couleur ou le nom pour les changer. En dessous, les mots-clés : une tâche qui contient un de ces mots va dans la catégorie.
+      La couleur choisie ici vaut pour l'appli ; celle des agendas se change dans Google Agenda.
       Sépare les mots par des virgules. Sans mot reconnu, la tâche va dans Perso.</p>
     <ul class="settings-list">
       ${categories.map((category) => `
-        <li class="card">
-          <label class="category-name" for="keywords-${escapeHtml(category.id)}">
-            <span class="dot" style="background:${escapeHtml(category.color)}"></span>${escapeHtml(category.name)}
-          </label>
-          <textarea id="keywords-${escapeHtml(category.id)}" data-category="${escapeHtml(category.id)}"
-            rows="2" autocapitalize="none">${escapeHtml((category.keywords ?? []).join(', '))}</textarea>
+        <li class="card" data-category="${escapeHtml(category.id)}">
+          <div class="category-head">
+            <input type="color" name="color" value="${escapeHtml(category.color)}" aria-label="Couleur de ${escapeHtml(category.name)}">
+            <input type="text" name="name" value="${escapeHtml(category.name)}" maxlength="30" aria-label="Nom de la catégorie">
+          </div>
+          <textarea name="keywords" rows="2" autocapitalize="none" aria-label="Mots-clés de ${escapeHtml(category.name)}">${escapeHtml((category.keywords ?? []).join(', '))}</textarea>
         </li>`).join('')}
     </ul>
     <p class="hint">Astuce : écris <strong>#sport</strong> (ou #pro, #études, #perso) dans le champ rapide
@@ -44,9 +49,10 @@ export function renderSettings(container) {
 
     <p class="hint">Sur iPhone, ouvre toujours l'appli depuis son icône de l'écran d'accueil :
       Safari garde sa propre connexion, à part.</p>
-    <p class="hint subtle">Mon QG · étape 3</p>`;
+    <p class="hint subtle">Mon QG · étape 4</p>`;
 
   renderAccount();
+  renderAgenda();
 
   container.querySelector('[name="review_time"]').addEventListener('change', (event) => {
     if (!event.target.value) return;
@@ -58,12 +64,19 @@ export function renderSettings(container) {
     showToast(event.target.checked ? 'Mode léger activé' : 'Mode léger désactivé');
   });
 
-  // Enregistre les mots-clés quand on quitte la zone de texte
-  container.querySelectorAll('textarea[data-category]').forEach((area) => {
-    area.addEventListener('change', () => {
-      const keywords = area.value.split(',').map((word) => word.trim()).filter(Boolean);
-      store.saveCategoryKeywords(area.dataset.category, keywords);
-      showToast('Mots-clés enregistrés');
+  // Catégories : chaque champ est enregistré quand on le quitte
+  container.querySelectorAll('[data-category]').forEach((card) => {
+    card.addEventListener('change', ({ target }) => {
+      const value = target.name === 'keywords'
+        ? target.value.split(',').map((word) => word.trim()).filter(Boolean)
+        : target.value.trim();
+      const { id, name } = store.getCategory(card.dataset.category);
+      if (target.name === 'name' && !value) { // un nom vide n'aurait pas de sens
+        target.value = name;
+        return;
+      }
+      store.updateCategory(id, { [target.name]: value });
+      showToast('Catégorie enregistrée');
     });
   });
 }

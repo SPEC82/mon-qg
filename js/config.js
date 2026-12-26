@@ -46,8 +46,8 @@ export const DEFAULT_DURATION_MIN = 30;
 export const DEFAULT_SETTINGS = {
   review_time: '20:00',      // heure du bilan du soir
   light_mode: false,         // mode léger : bilan réduit à un seul écran
-  reminder_minutes: 15,      // étape 4 : rappel avant une tâche avec une heure
-  timezone: 'Europe/Paris',  // étape 4
+  reminder_minutes: 15,      // rappel de Google Agenda avant une tâche qui a une heure
+  timezone: 'Europe/Paris',  // fuseau horaire des événements
   last_review_day: null,     // jour du dernier bilan fait
 };
 

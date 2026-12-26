@@ -166,7 +166,7 @@ const TESTS = {
 
   'Les mots-clés modifiés gagnent sur ceux par défaut': async () => {
     const { phone, pc, sync } = setup();
-    phone.saveCategoryKeywords('sport', ['escalade']);
+    phone.updateCategory('sport', { keywords: ['escalade'] });
     await sync(phone); await sync(pc); await sync(phone);
     equal([phone, pc].map((d) => d.getCategory('sport').keywords), [['escalade'], ['escalade']], 'mots-clés');
     equal(pc.getCategories().map((c) => c.id), ['pro', 'etudes', 'sport', 'perso'], 'ordre');

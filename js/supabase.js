@@ -11,6 +11,14 @@ const OVERLAP_MS = 10 * 1000;
 
 // Réseau trop faible : on abandonne au bout de 15 secondes, et on réessaiera plus tard
 const REQUEST_TIMEOUT_MS = 15 * 1000;
+const AGENDA_TIMEOUT_MS = 60 * 1000; // la première fois, il faut créer tous les agendas
+
+// Permissions demandées pour l'agenda, les plus limitées possible : gérer seulement les
+// agendas créés par l'appli, et voir les heures occupées des autres (jamais leur contenu)
+const AGENDA_SCOPES = [
+  'https://www.googleapis.com/auth/calendar.app.created',
+  'https://www.googleapis.com/auth/calendar.freebusy',
+];
 
 // Pour chaque table : les colonnes échangées, et ce qui identifie une ligne
 const TABLES = {
@@ -82,14 +90,46 @@ export async function getUser() {
   return null;
 }
 
-// Ouvre la page de connexion de Google, qui revient ensuite sur l'appli
-export async function signInWithGoogle() {
+// Ouvre la page de connexion de Google, qui revient ensuite sur l'appli.
+// withAgenda : demande aussi l'accès à l'agenda (durable, d'où « offline » et « consent »).
+export async function signInWithGoogle({ withAgenda = false } = {}) {
   const client = await getClient();
+  const agendaOptions = {
+    scopes: AGENDA_SCOPES.join(' '),
+    queryParams: { access_type: 'offline', prompt: 'consent' },
+  };
   const { error } = await client.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: new URL('./', location.href).href },
+    options: { redirectTo: new URL('./', location.href).href, ...(withAgenda ? agendaOptions : {}) },
   });
   if (error) throw error;
+}
+
+// ---------- Google Agenda ----------
+
+// L'autorisation durable de Google n'est visible ici qu'au retour de sa page de connexion.
+// js/agenda.js l'envoie aussitôt à Supabase, puis l'efface de cet appareil.
+export async function getGoogleToken() {
+  const client = await getClient();
+  const { data } = await client.auth.getSession();
+  return data?.session?.provider_refresh_token ?? null;
+}
+
+// Renouveler la session suffit : la nouvelle ne contient plus l'autorisation de Google
+export async function forgetGoogleToken() {
+  const client = await getClient();
+  const { error } = await client.auth.refreshSession();
+  if (error) throw error;
+}
+
+// Appelle la fonction « agenda » chez Supabase
+export async function callAgenda(body) {
+  const client = await getClient();
+  const { data, error } = await client.functions.invoke('agenda', {
+    body, signal: AbortSignal.timeout(AGENDA_TIMEOUT_MS),
+  });
+  if (error) throw error;
+  return data;
 }
 
 // Déconnecte cet appareil seulement
