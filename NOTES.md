@@ -16,7 +16,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée) et dire ce qui gêne, poser les widgets Calendrier, puis décider si la mise à jour automatique de nuit est installée (`supabase/etape-4-nuit.sql`).
+Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée) et dire ce qui gêne, et poser les widgets Calendrier (un par catégorie).
 
 - Bilan 1 : fait le 26 décembre 2026 (durée à noter)
 - Bilan 2 :
@@ -61,6 +61,7 @@ Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fi
 - Bouton **Événement** (sous le champ rapide) : il devient noir, puis **+** valide. Crée un rendez-vous directement dans Google Agenda (1 heure, rappel comme les tâches). Il n'est pas gardé dans l'appli : pour le modifier ou le supprimer, passe par Google Agenda.
 - « déjà pris : … » dans la ligne d'aperçu quand le créneau est occupé. Simple information, jamais un blocage.
 - Le bilan du soir est un événement quotidien dans « QG · Bilan », à l'heure réglée.
+- **Chaque nuit vers 4 h 15** (5 h 15 en été), les tâches non faites passent au nouveau jour dans Google Agenda, même si l'appli n'a pas été ouverte.
 - Nom et couleur des catégories modifiables dans Réglages. Le nom de l'agenda suit ; sa couleur se règle dans Google Agenda.
 - Pas encore possible : ajouter ou supprimer une catégorie.
 
@@ -172,7 +173,7 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 | `supabase/etape-2-tables.sql` | Les tables et leur protection (déjà exécuté le 21 décembre 2026) |
 | `supabase/etape-3-reglages.sql` | La table des réglages (déjà exécuté le 26 décembre 2026) |
 | `supabase/etape-4-agenda.sql` | Les tables de Google Agenda, illisibles depuis un navigateur (déjà exécuté le 26 décembre 2026) |
-| `supabase/etape-4-nuit.sql` | Mise à jour automatique chaque nuit. **Pas encore exécuté** : à décider |
+| `supabase/etape-4-nuit.sql` | Mise à jour automatique chaque nuit (déjà exécuté le 27 décembre 2026) |
 | `supabase/functions/agenda/index.ts` | La fonction qui parle à Google Agenda. Elle tourne chez Supabase |
 | `supabase/functions/agenda/plan.js` | Les calculs de cette fonction : quel événement, quel agenda, quel rappel |
 | `js/config.js` | Catégories par défaut, mots-clés, priorités, adresse publique de Supabase |
@@ -233,6 +234,12 @@ Touche **Synchroniser** et attends une minute. Si ça continue, regarde les jour
 1. Google n'envoie pas les nouveaux agendas à l'iPhone tout seul. Ouvre <https://calendar.google.com/calendar/syncselect>, coche les agendas « QG », puis **Enregistrer** (fait pour les 5 agendas le 26 décembre 2026).
 2. Sur l'iPhone, app **Calendrier** → **Calendriers** : tire la liste vers le bas pour actualiser, et vérifie que l'agenda est coché.
 3. Un widget est aussi vide quand rien n'est prévu dans cette catégorie.
+
+### Les tâches non faites restent à la veille dans Google Agenda
+Ouvre l'appli : elle les remet à jour tout de suite. Si ça revient chaque matin, la mise à jour de nuit ne marche plus. Dans Supabase → **SQL Editor** :
+- voir les derniers passages : `select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;`
+- la lancer à la main : `select public.start_nightly_sync();`
+- l'arrêter : `select cron.unschedule('qg-nuit');`
 
 ### Je n'ai pas reçu un rappel sur l'iPhone
 1. La tâche a-t-elle été cochée, supprimée ou reportée au bilan avant l'heure du rappel ? Dans ce cas, c'est normal : l'événement disparaît de Google Agenda, et son rappel avec lui.
