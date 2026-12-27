@@ -3,7 +3,8 @@
 
 import store from './store.js';
 import { PRIORITY_RANK } from './config.js';
-import { isReviewTime, isReviewPossible, isReviewDone, reviewDays } from './review.js';
+import { compareCreated, compareForToday, compareTime, getTodayTasks, isVisibleToday } from './day.js';
+import { isReviewTime, isReviewPossible, isReviewDone, reviewDays, TOP_COUNT } from './review.js';
 import { escapeHtml, plural } from './ui.js';
 import {
   todayISO, toISODate, fromISODate, addDays, daysBetween, dayOf,
@@ -18,34 +19,6 @@ const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5
 // Jour (AAAA-MM-JJ) où la tâche a été faite, en heure locale
 function doneDay(task) {
   return dayOf(task.done_at);
-}
-
-// Une tâche faite reste visible (barrée) dans sa liste jusqu'au lendemain
-function isVisibleToday(task, today) {
-  return task.status === 'todo' || doneDay(task) === today;
-}
-
-// ---------- Tri ----------
-
-// Heure : les tâches avec heure d'abord, de la plus tôt à la plus tard
-function compareTime(a, b) {
-  if (a.due_time === b.due_time) return 0;
-  if (!a.due_time) return 1;
-  if (!b.due_time) return -1;
-  return a.due_time.localeCompare(b.due_time);
-}
-
-function compareCreated(a, b) {
-  return a.created_at.localeCompare(b.created_at);
-}
-
-// Aujourd'hui : priorités choisies au bilan, échéance la plus proche, urgence, heure
-function compareForToday(a, b) {
-  return (Number(b.is_top3) - Number(a.is_top3))
-    || (a.due_date ?? '').localeCompare(b.due_date ?? '')
-    || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
-    || compareTime(a, b)
-    || compareCreated(a, b);
 }
 
 // Dans une journée de la vue 7 jours : heure, puis urgence
@@ -139,11 +112,9 @@ function tomorrowSection(all) {
 function renderToday(container) {
   const today = todayISO();
   const all = store.getTasks();
-  const tasks = all
-    .filter((task) => task.due_date && task.due_date <= today && isVisibleToday(task, today))
-    .sort(compareForToday);
-  const top = tasks.slice(0, 3);
-  const others = tasks.slice(3);
+  const tasks = getTodayTasks(all, today);
+  const top = tasks.slice(0, TOP_COUNT);
+  const others = tasks.slice(TOP_COUNT);
   const doneToday = all.filter((task) => task.status === 'done' && doneDay(task) === today).length;
 
   const settings = store.getSettings();

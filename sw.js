@@ -4,7 +4,7 @@
 // et on se sert de la copie seulement si le réseau ne répond pas dans les 4 secondes.
 // Si tu ajoutes un fichier à l'appli, ajoute-le aussi dans APP_FILES.
 
-const CACHE_NAME = 'qg-v4';
+const CACHE_NAME = 'qg-v5';
 const NETWORK_TIMEOUT_MS = 4000;
 
 // Bibliothèque de Supabase : même adresse que dans js/config.js
@@ -21,14 +21,17 @@ const APP_FILES = [
   './js/app.js',
   './js/config.js',
   './js/dates.js',
+  './js/day.js',
   './js/editor.js',
   './js/parser.js',
+  './js/phone-view.js',
   './js/review.js',
   './js/review-view.js',
   './js/settings.js',
   './js/store.js',
   './js/supabase.js',
   './js/sync.js',
+  './js/tokens.js',
   './js/ui.js',
   './js/views.js',
   './icons/icon-192.png',

@@ -522,7 +522,11 @@ button { cursor: pointer; }
 .switch:checked::after { transform: translateX(20px); }
 .card strong { overflow-wrap: anywhere; }
 .account-status { margin: 2px 0 12px; font-size: 15px; }
-.account-actions { display: flex; gap: 8px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Siri et widget : une carte par jeton */
+.phone-card { margin-bottom: 10px; }
+.phone-card .btn-wide { margin: 6px 0 10px; }
 
 .settings-list {
   list-style: none;

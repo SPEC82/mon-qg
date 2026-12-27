@@ -132,6 +132,32 @@ export async function callAgenda(body) {
   return data;
 }
 
+// ---------- Jetons personnels (js/tokens.js) ----------
+
+// Les jetons qui marchent encore. Leur empreinte n'est pas lisible depuis l'appli.
+export async function listTokens() {
+  const client = await getClient();
+  const { data, error } = await client.from('personal_tokens')
+    .select('label, created_at').is('revoked_at', null).order('created_at');
+  if (error) throw error;
+  return data;
+}
+
+export async function saveToken(label, hash) {
+  const client = await getClient();
+  const { error } = await client.from('personal_tokens').insert({ label, token_hash: hash });
+  if (error) throw error;
+}
+
+export async function revokeTokens(label) {
+  const client = await getClient();
+  const { error } = await client.from('personal_tokens')
+    .update({ revoked_at: new Date().toISOString() }).eq('label', label).is('revoked_at', null);
+  if (error) throw error;
+}
+
+// ---------- Déconnexion ----------
+
 // Déconnecte cet appareil seulement
 export async function signOut() {
   const client = await getClient();

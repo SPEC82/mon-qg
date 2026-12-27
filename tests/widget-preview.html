@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aperçu du widget « Ma journée »</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 24px; font: 16px/1.5 system-ui, sans-serif; background: light-dark(#d9dce3, #101013); }
+    main { display: flex; flex-wrap: wrap; gap: 24px; }
+    figure { margin: 0; }
+    figcaption { margin-top: 8px; font-size: 14px; }
+    /* Taille d'un grand widget sur un iPhone de 6,1 pouces */
+    .widget { width: 338px; height: 354px; border-radius: 22px; overflow: hidden; box-sizing: border-box; }
+    .widget.medium { height: 158px; }
+    .widget, .stack { display: flex; }
+    .widget { flex-direction: column; }
+    .stack { align-items: center; min-width: 0; flex-shrink: 0; }
+    .text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; line-height: 1.2; }
+    .stack > .text:nth-last-child(2) { flex-shrink: 1; min-width: 0; } /* le titre, avant l'espace final */
+    .flexible { flex: 1 1 0; }
+  </style>
+</head>
+<body>
+  <h1>Aperçu du widget « Ma journée »</h1>
+  <p>Le vrai script (<code>scriptable/ma-journee.js</code>) avec de fausses données. Modifie-le, puis recharge cette page.</p>
+  <main id="previews"></main>
+  <script type="module" src="widget-preview.js"></script>
+</body>
+</html>

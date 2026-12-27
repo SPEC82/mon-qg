@@ -49,6 +49,12 @@ export function currentTime(now = new Date()) {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+// L'heure qu'il est dans un fuseau, quel que soit celui de la machine.
+// Sert aux fonctions de Supabase, qui tournent à l'heure de Londres.
+export function inTimeZone(date, timeZone) {
+  return new Date(date.toLocaleString('sv-SE', { timeZone }).replace(' ', 'T')); // AAAA-MM-JJ HH:MM:SS
+}
+
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

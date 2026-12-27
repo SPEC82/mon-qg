@@ -3,13 +3,18 @@
 //   → titre « Réviser TOEIC », vendredi, 18:00, catégorie Études, priorité moyenne.
 // Cette fonction n'enregistre rien : elle renvoie seulement ce qu'elle a compris.
 
-import { addDays, toISODate, currentTime, formatDayLabel } from './dates.js';
+import {
+  addDays, toISODate, currentTime, daysBetween, formatDayLabel, formatLongDate,
+} from './dates.js';
 import { DEFAULT_CATEGORY_ID, PRIORITY_LABELS } from './config.js';
 
 // Un « mot » commence en début de phrase ou après un espace (gardé dans la recherche)
 const START = '(^|\\s)';
 // … et se termine par un espace, une ponctuation ou la fin de la phrase
 const END = '(?=[\\s,.;:!?]|$)';
+// Moment de la journée dit après un jour : « demain matin », « vendredi soir ».
+// (Pas « midi » : c'est une heure.)
+const MOMENT = '(?:\\s+(?:matin|soir|apr[eè]s[-\\s]?midi))?';
 
 const WEEKDAY_INDEX = {
   dimanche: 0, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6,
@@ -56,14 +61,14 @@ function buildDate(day, month, year, today) {
 function dateRules(today) {
   return [
     // après-demain
-    [START + 'apr[eè]s[-\\s]?demain' + END, () => toISODate(addDays(today, 2))],
+    [START + 'apr[eè]s[-\\s]?demain' + MOMENT + END, () => toISODate(addDays(today, 2))],
     // demain
-    [START + 'demain' + END, () => toISODate(addDays(today, 1))],
+    [START + 'demain' + MOMENT + END, () => toISODate(addDays(today, 1))],
     // aujourd'hui, ce soir, ce matin, cet après-midi, ce midi
     [START + "(?:aujourd['’]?hui|auj|ce\\s+soir|ce\\s+matin|ce\\s+midi|cet\\s+apr[eè]s[-\\s]?midi)" + END,
       () => toISODate(today)],
     // lundi … dimanche : la prochaine fois que ce jour arrive (jamais aujourd'hui)
-    [START + '(?:(?:ce|le)\\s+)?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?:\\s+prochain)?' + END,
+    [START + '(?:(?:ce|le)\\s+)?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?:\\s+prochain)?' + MOMENT + END,
       (m) => {
         const target = WEEKDAY_INDEX[m[2].toLowerCase()];
         const diff = ((target - today.getDay() + 7) % 7) || 7;
@@ -83,12 +88,15 @@ function dateRules(today) {
   ];
 }
 
-// Les règles d'heure : « 18h », « 18h30 », « 18:30 », « à 9h », « midi »
+// Les règles d'heure : « 18h », « 18h30 », « 18:30 », « à 9h », « 18 heures et demie », « midi »
+const SPOKEN_MINUTES = { quart: 15, demi: 30, demie: 30 };
 const TIME_RULES = [
-  [START + '(?:(?:à|a|vers)\\s+)?(\\d{1,2})(?:\\s?h\\s?(\\d{2})?|:(\\d{2}))' + END,
+  [START + '(pendant\\s+|durant\\s+)?(?:(?:à|a|vers)\\s+)?(\\d{1,2})'
+    + '(?:\\s?(?:heures?|h)(?:\\s?(\\d{2})|\\s+et\\s+(quart|demie?))?|:(\\d{2}))' + END,
     (m) => {
-      const hours = Number(m[2]);
-      const minutes = Number(m[3] ?? m[4] ?? 0);
+      if (m[2]) return null; // « pendant 2 heures » est une durée, pas une heure
+      const hours = Number(m[3]);
+      const minutes = Number(m[4] ?? m[6] ?? SPOKEN_MINUTES[m[5]?.toLowerCase()] ?? 0);
       if (hours > 23 || minutes > 59) return null;
       return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     }],
@@ -112,7 +120,7 @@ export function guessCategory(title, categories) {
 function cleanTitle(text) {
   let title = text.replace(/\s+/g, ' ').trim();
   title = title.replace(/(?:\s+(?:le|à|a|pour|vers|ce|cet|cette|au))+$/iu, '');
-  title = title.replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  title = title.replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g, '');
   return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
@@ -184,4 +192,22 @@ export function summarize(parsed, categories, now = new Date()) {
   if (category) parts.push(category.name);
   parts.push(PRIORITY_LABELS[parsed.priority]);
   return parts.join(' · ');
+}
+
+// Réponse lue par Siri : « Ajouté : réviser TOEIC, vendredi 18 h »
+export function speakAdded(parsed, now = new Date(), { isEvent = false } = {}) {
+  // Pas de majuscule au milieu d'une phrase, sauf pour un sigle (« TOEIC »)
+  const title = parsed.title.replace(/^\p{Lu}(?=\p{Ll})/u, (letter) => letter.toLowerCase());
+  if (!parsed.due_date) return `Ajouté dans l'Inbox : ${title}`;
+  return `${isEvent ? 'Dans ton agenda' : 'Ajouté'} : ${title}, ${speakWhen(parsed, now)}`;
+}
+
+// « demain 18 h », « vendredi », « samedi 9 janvier 9 h 30 »
+export function speakWhen({ due_date, due_time }, now = new Date()) {
+  const today = toISODate(now);
+  const isSoon = Math.abs(daysBetween(today, due_date)) < 7;
+  const day = isSoon ? formatDayLabel(due_date, today).toLowerCase() : formatLongDate(due_date);
+  if (!due_time) return day;
+  const [hours, minutes] = due_time.split(':');
+  return `${day} ${Number(hours)} h${minutes === '00' ? '' : ` ${minutes}`}`;
 }

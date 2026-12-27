@@ -1,5 +1,6 @@
 // Fonction « agenda » : le seul endroit qui parle à Google Agenda.
-// Elle tourne chez Supabase. L'appli l'appelle (js/agenda.js), et la base l'appelle chaque nuit.
+// Elle tourne chez Supabase. L'appli l'appelle (js/agenda.js), la fonction
+// « capture » aussi (Siri), et la base l'appelle chaque nuit.
 //
 // Ce qu'on peut lui demander (champ « action ») :
 //   connect : ranger l'autorisation Google donnée par l'utilisateur, puis synchroniser
@@ -280,8 +281,10 @@ async function nightly(ticket: unknown) {
   return reply({ accounts: accounts.length, waiting });
 }
 
-// Le compte connecté, d'après le jeton de connexion envoyé par l'appli
-async function getUserId(request: Request) {
+// Le compte concerné : celui du jeton de connexion envoyé par l'appli, ou celui que donne la
+// fonction « capture ». Elle seule peut le faire : elle connaît la clé secrète de Supabase.
+async function getUserId(request: Request, body: any) {
+  if (request.headers.get('apikey') === secretKey) return body.userId ?? null;
   const jwt = request.headers.get('Authorization')?.replace(/^Bearer /, '');
   if (!jwt) return null;
   const { data } = await database.auth.getUser(jwt);
@@ -293,7 +296,7 @@ Deno.serve(async (request) => {
   try {
     const body = await request.json().catch(() => ({}));
     if (body.action === 'nightly') return await nightly(body.ticket);
-    const userId = await getUserId(request);
+    const userId = await getUserId(request, body);
     if (!userId) return reply({ error: 'connexion' }, 401);
     if (body.action === 'connect') return await connect(userId, body.refreshToken);
     if (body.action === 'sync') return reply(await sync(userId));

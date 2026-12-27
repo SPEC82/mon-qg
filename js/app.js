@@ -12,6 +12,7 @@ import { renderAccount } from './account.js';
 import { startSync, syncNow } from './sync.js';
 import { getAgenda, addAppointment, findConflict } from './agenda.js';
 import { renderAgenda } from './agenda-view.js';
+import { renderPhone } from './phone-view.js';
 import { showToast } from './ui.js';
 import { todayISO } from './dates.js';
 
@@ -185,6 +186,7 @@ startSync({
     updateHint();
     renderAccount();
     renderAgenda();
+    renderPhone();
     announceSignIn(status);
   },
   // Des données sont arrivées d'un autre appareil

@@ -3,7 +3,7 @@
 // Chaque test donne une phrase et ce que l'appli doit comprendre.
 // La date de référence est fixe : dimanche 6 décembre 2026, 10 h.
 
-import { parseQuickInput, summarize } from '../js/parser.js';
+import { parseQuickInput, speakAdded, summarize } from '../js/parser.js';
 import { DEFAULT_CATEGORIES } from '../js/config.js';
 
 const NOW = new Date(2026, 11, 6, 10, 0);
@@ -52,6 +52,21 @@ const CASES = [
     { title: 'Appeler le client', due_date: '2026-12-07', category_id: 'pro' }],
   ['Rendre le TP le 1er février',
     { title: 'Rendre le TP', due_date: '2027-02-01', category_id: 'etudes' }],
+  // Phrases dictées
+  ['Réviser TOEIC vendredi à 18 heures.',
+    { title: 'Réviser TOEIC', due_date: '2026-12-11', due_time: '18:00' }],
+  ['Appeler Paul demain à 8 heures 30',
+    { title: 'Appeler Paul', due_date: '2026-12-07', due_time: '08:30' }],
+  ['Appeler Paul demain à 8 heures et demie',
+    { title: 'Appeler Paul', due_date: '2026-12-07', due_time: '08:30' }],
+  ['Courir demain matin',
+    { title: 'Courir', due_date: '2026-12-07', due_time: null, category_id: 'sport' }],
+  ['Dîner avec Marie vendredi soir à 20h',
+    { title: 'Dîner avec Marie', due_date: '2026-12-11', due_time: '20:00' }],
+  ['Déjeuner demain midi',
+    { title: 'Déjeuner', due_date: '2026-12-07', due_time: '12:00' }],
+  ['Réviser pendant 2 heures demain',
+    { title: 'Réviser pendant 2 heures', due_date: '2026-12-07', due_time: null }],
 ];
 
 const SUMMARY_CASES = [
@@ -60,6 +75,14 @@ const SUMMARY_CASES = [
   ['Rendre rapport le 12/12 14h30 urgent', 'Samedi 14:30 · Études · urgente'],
   ['Payer le loyer le 05/01', 'Mar. 5 janv. 2027 · Perso · moyenne'],
   ['Appeler la banque demain', 'Demain · Perso · moyenne'],
+];
+
+// Ce que Siri répond
+const SPOKEN_CASES = [
+  ['Réviser TOEIC vendredi 18h', 'Ajouté : réviser TOEIC, vendredi 18 h'],
+  ['TOEIC demain 9h30', 'Ajouté : TOEIC, demain 9 h 30'],
+  ['Acheter du pain', "Ajouté dans l'Inbox : acheter du pain"],
+  ['Payer le loyer le 05/01', 'Ajouté : payer le loyer, mardi 5 janvier'],
 ];
 
 const results = [];
@@ -77,6 +100,12 @@ for (const [input, expected] of SUMMARY_CASES) {
   const summary = summarize(parsed, categories, NOW);
   const ok = summary === expected;
   results.push({ input: `Résumé : ${input}`, ok, errors: ok ? [] : [`attendu « ${expected} », obtenu « ${summary} »`] });
+}
+
+for (const [input, expected] of SPOKEN_CASES) {
+  const spoken = speakAdded(parseQuickInput(input, { categories, now: NOW }), NOW);
+  const ok = spoken === expected;
+  results.push({ input: `Siri : ${input}`, ok, errors: ok ? [] : [`attendu « ${expected} », obtenu « ${spoken} »`] });
 }
 
 // Affichage des résultats dans la page

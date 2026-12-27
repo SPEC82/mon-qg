@@ -11,8 +11,8 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
 | 4. Catégories et Google Agenda | Terminée le 26 décembre 2026 : rappel d'une tâche reçu sur l'iPhone |
-| 5. Capture Siri et widgets | À faire |
-| 6. Habitudes, sport, courses | À faire |
+| 5. Capture Siri et widgets | En cours depuis le 27 décembre 2026 |
+| 6. Suivi sportif, liste de courses, habitudes | À faire, quand la partie calendrier sera au point (voir « Mes objectifs pour la suite ») |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
@@ -72,7 +72,11 @@ Le but : un traqueur simple pour mieux m'organiser, sans que ce soit complexe. �
 - **Programme de sport** (étape 6) : je donne mon programme une fois, et les séances se placent toutes seules dans chaque semaine. Je n'ai qu'à les cocher.
   - Jours fixes, mais qui bougent selon le travail. Donc une **semaine type**, et chaque séance peut être décalée pour cette semaine seulement, sans changer le programme.
   - Ce qui compte est le nombre de séances dans la semaine (« 2 sur 3 »), pas le jour. Une séance décalée ou sautée n'affiche aucun reproche.
+  - Précision du 27 décembre 2026 : le **programme complet** dans l'appli (les exercices de chaque séance) et son **suivi complet** (ce que j'ai fait, séance après séance).
+    - Le programme est préparé dans une autre conversation Claude, puis rapporté ici une fois fini. Le code de l'appli, lui, reste dans ce projet.
+    - Pour rester sous 10 minutes par jour : cocher la séance en un tap suffit ; noter les charges ou les répétitions reste facultatif.
   - À voir à l'étape 6 : une deuxième semaine type (semaine chantier, semaine école) si une seule ne suffit pas.
+- **Suivi nutritif** (étape 6, à côté du sport), au plus simple : au début, seulement ma **liste de courses**, remplie au fur et à mesure. Pas de calories à compter.
 - **Rappels importants** et **événements importants à venir** : deux choses séparées, pour ne pas tout mélanger.
   - Rappel = une tâche. Elle se coche, et elle est reportée si elle n'est pas faite.
   - Événement = un rendez-vous fixe (étape 4). Il ne se coche pas et ne se reporte jamais.

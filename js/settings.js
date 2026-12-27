@@ -1,8 +1,9 @@
-// Écran Réglages : synchronisation, Google Agenda, bilan du soir et catégories.
+// Écran Réglages : synchronisation, Google Agenda, bilan du soir, Siri et widget, catégories.
 
 import store from './store.js';
 import { renderAccount } from './account.js';
 import { renderAgenda } from './agenda-view.js';
+import { renderPhone } from './phone-view.js';
 import { escapeHtml, showToast } from './ui.js';
 
 export function renderSettings(container) {
@@ -30,6 +31,9 @@ export function renderSettings(container) {
         demain et les priorités sont choisies toutes seules.</p>
     </div>
 
+    <h2 class="section-title">Siri et widget</h2>
+    <section id="phone"></section>
+
     <h2 class="section-title">Catégories</h2>
     <p class="hint">Touche la couleur ou le nom pour les changer. En dessous, les mots-clés : une tâche qui contient un de ces mots va dans la catégorie.
       La couleur choisie ici vaut pour l'appli ; celle des agendas se change dans Google Agenda.
@@ -49,10 +53,11 @@ export function renderSettings(container) {
 
     <p class="hint">Sur iPhone, ouvre toujours l'appli depuis son icône de l'écran d'accueil :
       Safari garde sa propre connexion, à part.</p>
-    <p class="hint subtle">Mon QG · étape 4</p>`;
+    <p class="hint subtle">Mon QG · étape 5</p>`;
 
   renderAccount();
   renderAgenda();
+  renderPhone();
 
   container.querySelector('[name="review_time"]').addEventListener('change', (event) => {
     if (!event.target.value) return;
