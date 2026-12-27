@@ -4,16 +4,16 @@
 // Ce qu'elle reçoit (JSON, méthode POST) :
 //   jeton : le jeton « Siri » créé dans les réglages de l'appli
 //   texte : « Réviser TOEIC vendredi 18h »
-//   type  : « événement » pour un rendez-vous ; vide ou absent pour une tâche
+//   type  : « événement » pour un rendez-vous ; vide, absent ou « tâche » pour une tâche
 //
-// L'analyse de la phrase est celle de l'appli : js/parser.js, lu sur le site au moment où la
+// L'analyse de la phrase est celle de l'appli : js/parser.js, lu sur GitHub au moment où la
 // fonction est mise en ligne. Si tu modifies js/parser.js : git push, puis « Deploy updates ».
 // Réglage obligatoire chez Supabase : « Verify JWT » désactivé (la fonction vérifie le jeton).
 
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
-import { DEFAULT_DURATION_MIN, DEFAULT_SETTINGS } from 'https://spec82.github.io/mon-qg/js/config.js';
-import { inTimeZone } from 'https://spec82.github.io/mon-qg/js/dates.js';
-import { normalize, parseQuickInput, speakAdded } from 'https://spec82.github.io/mon-qg/js/parser.js';
+import { DEFAULT_DURATION_MIN, DEFAULT_SETTINGS } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/config.js';
+import { inTimeZone } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/dates.js';
+import { normalize, parseQuickInput, speakAdded } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/parser.js';
 
 declare const EdgeRuntime: any; // fourni par Supabase
 
@@ -69,7 +69,7 @@ async function callAgenda(body: object) {
   return await response.json();
 }
 
-// Met les événements à jour. En cas d'échec, la prochaine ouverture de l'appli s'en charge.
+// Met les événements à jour. En cas d'échec, la mise à jour de la nuit s'en charge.
 async function updateAgenda(userId: string) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const { locked } = await callAgenda({ action: 'sync', userId });
@@ -127,7 +127,7 @@ Deno.serve(async (request) => {
     ]);
     const now = inTimeZone(new Date(), settings?.timezone ?? DEFAULT_SETTINGS.timezone);
     const parsed = parseQuickInput(text, { categories, now });
-    const isEvent = normalize(fields.type ?? '').startsWith('ev');
+    const isEvent = Boolean(fields.type) && !normalize(fields.type).startsWith('t');
     return await (isEvent ? addEvent : addTask)(userId, parsed, now);
   } catch (error) {
     // Le détail reste dans les journaux de Supabase, jamais dans la réponse

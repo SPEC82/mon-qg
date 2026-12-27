@@ -11,12 +11,12 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
 | 4. Catégories et Google Agenda | Terminée le 26 décembre 2026 : rappel d'une tâche reçu sur l'iPhone |
-| 5. Capture Siri et widgets | En cours depuis le 27 décembre 2026 |
+| 5. Capture Siri et widgets | En cours : en ligne depuis le 27 décembre 2026, reste à installer sur l'iPhone (guide : [docs/etape-5-iphone.md](docs/etape-5-iphone.md)) |
 | 6. Suivi sportif, liste de courses, habitudes | À faire, quand la partie calendrier sera au point (voir « Mes objectifs pour la suite ») |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée) et dire ce qui gêne, et poser les widgets Calendrier (un par catégorie).
+Prochaines actions : suivre le guide de l'étape 5 sur l'iPhone, et faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée).
 
 - Bilan 1 : fait le 26 décembre 2026 (durée à noter)
 - Bilan 2 :
@@ -64,6 +64,15 @@ Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fi
 - **Chaque nuit vers 4 h 15** (5 h 15 en été), les tâches non faites passent au nouveau jour dans Google Agenda, même si l'appli n'a pas été ouverte.
 - Nom et couleur des catégories modifiables dans Réglages. Le nom de l'agenda suit ; sa couleur se règle dans Google Agenda.
 - Pas encore possible : ajouter ou supprimer une catégorie.
+
+### Ce que fait l'appli à l'étape 5
+
+- **« Dis Siri, ajoute à QG »** : Siri demande la tâche, l'envoie, et répond « Ajouté : réviser TOEIC, vendredi 18 h ». L'appli reste fermée. Sans date : Inbox.
+- Même analyse que le champ rapide. Elle comprend aussi les tournures dictées : « 18 heures 30 », « 8 heures et demie », « demain matin », « vendredi soir ». « Pendant 2 heures » n'est pas pris pour une heure.
+- Raccourci **« Événement QG »** : un rendez-vous, directement dans Google Agenda. Il faut une date.
+- L'événement d'une tâche datée arrive dans Google Agenda quelques secondes après, avec son rappel.
+- **Widget « Ma journée »** : les événements du jour encore à venir, puis les 3 mêmes priorités que la vue Aujourd'hui, et « + N autres tâches ». Un tap ouvre QG. Sans réseau, il garde la dernière liste connue.
+- Réglages → **Siri et widget** : créer, renouveler ou désactiver les jetons.
 
 ## Mes objectifs pour la suite (18 décembre 2026)
 
@@ -130,7 +139,8 @@ py tools/dev-server.py
 ```
 
 Puis ouvre <http://localhost:5173> dans le navigateur. `Ctrl + C` dans PowerShell pour arrêter.
-Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide), <http://localhost:5173/tests/sync-tests.html> (synchronisation), <http://localhost:5173/tests/review-tests.html> (bilan) et <http://localhost:5173/tests/agenda-tests.html> (Google Agenda). Tout doit être coché en vert.
+Tests : <http://localhost:5173/tests/parser-tests.html> (champ rapide), <http://localhost:5173/tests/sync-tests.html> (synchronisation), <http://localhost:5173/tests/review-tests.html> (bilan), <http://localhost:5173/tests/agenda-tests.html> (Google Agenda) et <http://localhost:5173/tests/widget-tests.html> (Siri et widget). Tout doit être coché en vert.
+Aperçu du widget sur le PC, avec de fausses données : <http://localhost:5173/tests/widget-preview.html>.
 Attention : une fois connecté sur `localhost`, tu modifies tes vraies tâches. Pour essayer avec de fausses tâches, ouvre plutôt <http://127.0.0.1:5173> sans te connecter.
 
 ### Mettre en ligne une modification
@@ -144,12 +154,14 @@ git push
 
 GitHub Pages met l'appli à jour en 1 à 2 minutes sur <https://spec82.github.io/mon-qg/>.
 
-### Modifier la fonction « agenda » (chez Supabase)
-`git push` ne met pas à jour cette partie : elle vit chez Supabase.
-1. Modifie `supabase/functions/agenda/index.ts` ou `plan.js` sur le PC, et vérifie les tests de Google Agenda.
-2. Ouvre <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/agenda/code>, choisis le même fichier, remplace tout son contenu par le tien.
+### Modifier une fonction (chez Supabase)
+`git push` ne met pas à jour cette partie : les 3 fonctions vivent chez Supabase.
+1. Modifie le fichier dans `supabase/functions/` sur le PC, et vérifie les tests.
+2. Ouvre <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions>, choisis la fonction (`agenda`, `capture` ou `widget`), puis **Code**. Remplace tout le contenu du fichier par le tien.
 3. **Deploy updates**, puis confirme.
 Si ça ne marche plus : onglet **Logs** de la même page, la ligne rouge donne la raison.
+
+**Tu as modifié `js/parser.js`, `js/day.js`, `js/dates.js`, `js/review.js` ou `js/config.js` ?** `capture` et `widget` s'en servent : elles les lisent sur GitHub au moment du **Deploy updates**. Après le `git push`, attends 5 minutes, puis redéploie ces deux fonctions sans rien changer à leur code (ajoute un espace si le bouton est gris). Sinon, l'appli et Siri ne comprendraient plus les phrases de la même façon.
 
 ### Installer l'appli sur l'iPhone
 Dans **Safari** : ouvre <https://spec82.github.io/mon-qg/> → bouton **Partager** → **Sur l'écran d'accueil** → **Ajouter**.
@@ -169,6 +181,9 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 | `js/account.js` | La partie « Synchronisation » des réglages : connexion, état, déconnexion |
 | `js/review.js` | Les règles du bilan : quand le proposer, ce que devient chaque tâche, les priorités de demain |
 | `js/review-view.js` | Les 3 écrans du bilan |
+| `js/day.js` | Les tâches du jour et leur ordre : sert à la vue Aujourd'hui et au widget |
+| `js/tokens.js` | Fabrique les jetons personnels et leur empreinte |
+| `js/phone-view.js` | La partie « Siri et widget » des réglages |
 | `js/agenda.js` | Google Agenda côté appli : quand l'appeler, rendez-vous en attente, créneaux déjà pris |
 | `js/agenda-view.js` | La partie « Google Agenda » des réglages : relier, état, choix du rappel |
 | `js/store.js` | Enregistre les tâches sur l'appareil, report automatique, liste de ce qui reste à envoyer |
@@ -180,13 +195,18 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 | `supabase/etape-4-nuit.sql` | Mise à jour automatique chaque nuit (déjà exécuté le 27 décembre 2026) |
 | `supabase/functions/agenda/index.ts` | La fonction qui parle à Google Agenda. Elle tourne chez Supabase |
 | `supabase/functions/agenda/plan.js` | Les calculs de cette fonction : quel événement, quel agenda, quel rappel |
+| `supabase/etape-5-jetons.sql` | La table des jetons personnels (déjà exécuté le 27 décembre 2026) |
+| `supabase/functions/capture/index.ts` | La fonction que Siri appelle : comprend la phrase, ajoute, répond |
+| `supabase/functions/widget/index.ts` | La fonction que le widget appelle : donne les priorités du jour |
+| `scriptable/ma-journee.js` | Le widget « Ma journée », à copier depuis les réglages de QG |
+| `docs/etape-5-iphone.md` | Le guide d'installation sur l'iPhone |
 | `js/config.js` | Catégories par défaut, mots-clés, priorités, adresse publique de Supabase |
 | `js/dates.js` | Calculs et affichage des dates en français |
 | `js/ui.js` | Petits outils d'affichage (message en bas de l'écran…) |
 | `sw.js` | Copie de l'appli sur l'appareil pour le mode hors connexion |
 | `manifest.webmanifest` | Nom, icône et couleurs de l'appli installée |
 | `icons/` | Icônes ; `tools/make-icons.ps1` les recrée |
-| `tests/` | Tests du champ rapide, de la synchronisation, du bilan et de Google Agenda |
+| `tests/` | Tests du champ rapide, de la synchronisation, du bilan, de Google Agenda, de Siri et du widget ; `widget-preview.html` montre le widget sur le PC |
 | `tools/dev-server.py` | Serveur local pour tester sur le PC |
 
 ## Choix faits et pourquoi
@@ -201,6 +221,10 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 - **Tables à part pour Google** (`google_tokens`, `google_calendars`, `google_events`) au lieu des colonnes `gcal_event_id`, `sync_state`, `gcal_calendar_id` et `review_gcal_event_id` prévues dans CLAUDE.md : aucun navigateur ne peut les lire, et l'appli n'a pas à s'en occuper. Les colonnes existent encore mais ne servent pas.
 - **Agenda « QG · Bilan » séparé** : le rappel quotidien n'encombre pas les widgets des catégories.
 - **L'autorisation Google ne reste pas sur l'appareil** : l'appli l'envoie à Supabase juste après la connexion, puis l'efface.
+- **Deux jetons personnels au lieu d'un** : celui de Siri peut seulement ajouter, celui du widget peut seulement lire. L'un peut être changé sans casser l'autre. Un jeton est montré une seule fois et n'est enregistré nulle part ; la base ne garde que son empreinte.
+- **« Verify JWT » désactivé pour `capture` et `widget`** (décidé le 27 décembre 2026) : ces fonctions vérifient elles-mêmes le jeton, et refusent tout sans lui. Cela évite de coller une clé de plus dans chaque raccourci. Ce réglage reste activé pour `agenda`.
+- **Le jeton est dans le contenu de l'envoi, pas dans l'adresse** : une adresse peut rester dans des journaux.
+- **Une seule analyse des phrases** : `capture` et `widget` lisent `js/parser.js` et `js/day.js` sur GitHub au lieu d'en avoir une copie. Supabase refuse de les lire sur `github.io`, mais accepte `raw.githubusercontent.com`.
 
 ## Pannes courantes
 
@@ -268,4 +292,15 @@ Il n'est affiché qu'une fois. Réparer : Google Cloud → **Google Auth Platfor
 Google supprime un client OAuth inutilisé pendant 6 mois. Réparer : en recréer un (partie C du guide de l'étape 0) et mettre le nouvel ID et le nouveau secret dans Supabase.
 
 ### Jeton personnel (Siri, widget) à renouveler
-À venir à l'étape 5.
+Signe : Siri répond « Ce jeton ne marche pas », ou le widget affiche « Jeton à renouveler ».
+- **Siri** : QG → **Réglages → Siri et widget → Nouveau jeton → Copier le jeton**. Colle-le dans le champ `jeton` des deux raccourcis (« Ajoute à QG » et « Événement QG »).
+- **Widget** : **Nouveau script → Copier le script**. Dans Scriptable, remplace tout le contenu du script.
+
+### Siri ne lance pas le raccourci
+Dis exactement son nom : « Dis Siri, ajoute à QG ». Si Siri comprend autre chose, renomme le raccourci avec des mots courants, par exemple « Nouvelle idée ». S'il demande de déverrouiller l'iPhone : Réglages → Siri → autoriser Siri quand l'iPhone est verrouillé.
+
+### Siri répond « Ça n'a pas marché »
+Réessaie une minute plus tard. Si ça continue, le projet Supabase est peut-être en pause (voir plus haut), ou regarde les journaux : <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/capture/logs>.
+
+### Le widget « Ma journée » n'est pas à jour
+iOS décide du moment, en général toutes les 15 à 30 minutes, et moins souvent si la batterie est faible. Pour voir tout de suite : Scriptable → touche `Ma journée`. S'il affiche « Hors connexion », il montre la dernière liste reçue. S'il affiche « Autorise Scriptable à lire le calendrier » : Réglages → Apps → Scriptable → Calendriers → accès complet.

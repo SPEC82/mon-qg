@@ -526,7 +526,7 @@ button { cursor: pointer; }
 
 /* Siri et widget : une carte par jeton */
 .phone-card { margin-bottom: 10px; }
-.phone-card .btn-wide { margin: 6px 0 10px; }
+.phone-card .btn-wide { margin: 4px 0 8px; }
 
 .settings-list {
   list-style: none;

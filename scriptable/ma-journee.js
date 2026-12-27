@@ -8,7 +8,9 @@
 
 const TOKEN = 'COLLE_TON_JETON_ICI';
 const WIDGET_URL = 'https://htxcxvpjdemrfqldcray.supabase.co/functions/v1/widget';
-const APP_URL = 'https://spec82.github.io/mon-qg/#aujourdhui';
+// Un tap sur le widget lance le raccourci « Ouvre QG », qui ouvre l'icône QG.
+// Sans ce raccourci, mets plutôt 'https://spec82.github.io/mon-qg/' : l'appli s'ouvre dans Safari.
+const TAP_URL = 'shortcuts://run-shortcut?name=Ouvre%20QG';
 
 const MAX_EVENTS = 5;        // lignes d'événements au maximum
 const REFRESH_MINUTES = 15;  // iOS décide du moment exact, souvent un peu plus tard
@@ -174,7 +176,7 @@ async function buildWidget() {
   const widget = new ListWidget();
   widget.backgroundColor = COLORS.background;
   widget.setPadding(16, 16, 14, 16);
-  widget.url = APP_URL;
+  widget.url = TAP_URL;
   widget.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60 * 1000);
 
   addHeader(widget);

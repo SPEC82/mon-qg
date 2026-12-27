@@ -49,8 +49,8 @@ function cardHtml(label) {
       ${fresh[label] ? `
         <p class="setting-help">${text.ready}</p>
         <button class="btn btn-primary btn-wide" type="button" data-phone="copy" data-label="${label}">${text.copy}</button>` : ''}
+      ${label === 'siri' && since ? '<button class="btn btn-wide" type="button" data-phone="address">Copier l\'adresse</button>' : ''}
       <div class="account-actions">
-        ${label === 'siri' && since ? '<button class="btn" type="button" data-phone="address">Copier l\'adresse</button>' : ''}
         <button class="btn${since ? ' btn-quiet' : ''}" type="button" data-phone="create" data-label="${label}">${since ? text.renew : text.create}</button>
         ${since ? `<button class="btn btn-quiet" type="button" data-phone="stop" data-label="${label}">Désactiver</button>` : ''}
       </div>

@@ -3,14 +3,14 @@
 //
 // Ce qu'elle reçoit (JSON, méthode POST) : { jeton: 'le jeton « widget » créé dans les réglages' }
 //
-// Le choix des priorités est celui de l'appli : js/day.js, lu sur le site au moment où la
+// Le choix des priorités est celui de l'appli : js/day.js, lu sur GitHub au moment où la
 // fonction est mise en ligne. Si tu modifies js/day.js : git push, puis « Deploy updates ».
 // Réglage obligatoire chez Supabase : « Verify JWT » désactivé (la fonction vérifie le jeton).
 
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
-import { DEFAULT_SETTINGS } from 'https://spec82.github.io/mon-qg/js/config.js';
-import { inTimeZone, toISODate } from 'https://spec82.github.io/mon-qg/js/dates.js';
-import { buildWidgetDay } from 'https://spec82.github.io/mon-qg/js/day.js';
+import { DEFAULT_SETTINGS } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/config.js';
+import { inTimeZone, toISODate } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/dates.js';
+import { buildWidgetDay } from 'https://raw.githubusercontent.com/SPEC82/mon-qg/main/js/day.js';
 
 const TWO_DAYS_MS = 48 * 3600 * 1000;
 
