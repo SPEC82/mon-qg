@@ -10,13 +10,13 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 1. Squelette PWA, champ rapide, to-do en local | Terminée le 21 décembre 2026 (essayée sur l'iPhone) |
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
-| 4. Catégories et Google Agenda | En cours : en ligne depuis le 26 décembre 2026, rappel à recevoir sur l'iPhone |
+| 4. Catégories et Google Agenda | Terminée le 26 décembre 2026 : rappel d'une tâche reçu sur l'iPhone |
 | 5. Capture Siri et widgets | À faire |
 | 6. Habitudes, sport, courses | À faire |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaines actions : recevoir sur l'iPhone le rappel d'une tâche créée dans l'appli (étape 4), et faire le bilan 3 soirs de suite (étape 3 ; le message de fin donne la durée), puis dire ce qui gêne.
+Prochaines actions : faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée) et dire ce qui gêne, poser les widgets Calendrier, puis décider si la mise à jour automatique de nuit est installée (`supabase/etape-4-nuit.sql`).
 
 - Bilan 1 : fait le 26 décembre 2026 (durée à noter)
 - Bilan 2 :
