@@ -11,12 +11,12 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
 | 4. Catégories et Google Agenda | Terminée le 26 décembre 2026 : rappel d'une tâche reçu sur l'iPhone |
-| 5. Capture Siri et widgets | En cours : en ligne depuis le 27 décembre 2026, raccourcis « Ajoute à QG », « Ouvre QG » et widget « Ma journée » installés sur l'iPhone le 31 décembre ; reste à confirmer l'ajout à la voix (guide : [docs/etape-5-iphone.md](docs/etape-5-iphone.md)) |
+| 5. Capture Siri et widgets | Terminée le 31 décembre 2026 : ajout par Siri et widget « Ma journée » vérifiés sur l'iPhone (guide : [docs/etape-5-iphone.md](docs/etape-5-iphone.md)) |
 | 6. Suivi sportif, liste de courses, habitudes | À faire, quand la partie calendrier sera au point (voir « Mes objectifs pour la suite ») |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
 
-Prochaines actions : confirmer l'ajout à la voix (étape 5), ranger l'écran d'accueil (parties 3 et 5 du guide), et faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée).
+Prochaines actions : ranger l'écran d'accueil (parties 3 et 5 du guide de l'étape 5, prévu le week-end du 2 janvier 2027), faire encore 2 bilans de suite (étape 3 ; le message de fin donne la durée), puis commencer l'étape 6 après mon accord.
 
 - Bilan 1 : fait le 26 décembre 2026 (durée à noter)
 - Bilan 2 :
