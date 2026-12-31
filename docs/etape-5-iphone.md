@@ -8,12 +8,13 @@ Selon ta version d'iOS, un mot peut changer un peu. Si tu ne trouves pas une act
 Ce mini-raccourci sert à ouvrir l'icône QG depuis le widget, au lieu de Safari.
 
 1. App **Raccourcis** → **+** en haut à droite.
-2. Cherche et ajoute l'action **Ouvrir l'app**.
-3. Touche le mot **App** et choisis **QG** dans la liste.
-4. Touche le nom en haut → **Renommer** → `Ouvre QG` → **OK**.
-5. Touche le raccourci pour l'essayer : QG doit s'ouvrir.
+2. Cherche `URL` et ajoute l'action **Ouvrir les URL**.
+3. Dans la case **URL**, colle `webapp://spec82.github.io/mon-qg/`. Si une bulle bleue est déjà dans la case, efface-la d'abord.
+4. Touche le nom en haut → **Renommer** → `Ouvre QG` → **OK**. Le nom doit être exact : le widget le cherche.
+5. Touche **▶** pour l'essayer : QG doit s'ouvrir, sans la barre d'adresse de Safari.
 
-QG n'est pas dans la liste ? Passe à la suite, et mets l'adresse de l'appli dans le script (ligne `TAP_URL`, voir la partie 4).
+Une erreur s'affiche ? Remplace l'adresse par `https://spec82.github.io/mon-qg/`. QG s'ouvrira dans Safari, où il faut se connecter une fois avec Google.
+L'action « Ouvrir l'app » ne convient pas : QG n'est pas dans sa liste (constaté le 31 décembre 2026).
 
 ## Partie 2 : « Ajoute à QG » (10 minutes)
 
@@ -26,10 +27,10 @@ QG n'est pas dans la liste ? Passe à la suite, et mets l'adresse de l'appli dan
 4. Ajoute l'action **Demander une entrée**. Comme question, écris `Quelle tâche ?`.
 5. Ajoute l'action **Obtenir le contenu de l'URL**, puis touche la flèche (ou **En afficher plus**) pour voir ses options :
    - **Méthode** : `POST`
-   - **Corps** (parfois « Demander le corps ») : `JSON`
+   - **Corps de la requête** : `JSON`
    - **Ajouter un nouveau champ** → **Texte** : clé `jeton`, valeur : **colle ton jeton**
-   - **Ajouter un nouveau champ** → **Texte** : clé `texte`, valeur : touche la case, puis choisis la réponse de la question dans la barre au-dessus du clavier (**Entrée fournie** ou **Demander une entrée**)
-6. Retourne dans QG → **Copier l'adresse**. Reviens dans Raccourcis, touche **URL** en haut de l'action, et colle.
+   - **Ajouter un nouveau champ** → **Texte** : clé `texte`, valeur : touche la case, puis choisis **Demander une entrée** (ou **Entrée fournie**) dans la barre au-dessus du clavier
+6. Retourne dans QG → **Copier l'adresse**. Reviens dans Raccourcis et colle-la dans la case juste après « Obtenir le contenu de ». L'iPhone y a souvent mis la bulle **Demander une entrée** : efface-la, il ne doit rester que l'adresse.
 7. Ajoute l'action **Afficher le résultat**. Elle affiche toute seule le **Contenu de l'URL**.
 8. Touche le nom en haut → **Renommer** → `Ajoute à QG` → **OK**.
 
@@ -60,7 +61,7 @@ Pour un rendez-vous, qui va directement dans Google Agenda.
 7. Appui long sur le widget → **Modifier le widget** → **Script** → `Ma journée`.
 
 Le script contient ton jeton : ne le partage pas.
-Seulement si QG n'était pas dans la liste de la partie 1 : dans le script, remplace la ligne `const TAP_URL = …` par `const TAP_URL = 'https://spec82.github.io/mon-qg/';`
+Un tap sur le widget lance le raccourci « Ouvre QG » de la partie 1.
 
 ## Partie 5 : ranger l'écran d'accueil
 

@@ -11,7 +11,7 @@ Ce fichier dit où en est l'appli, comment la lancer et la mettre en ligne, et c
 | 2. Supabase : connexion Google, tables, synchro | Terminée le 26 décembre 2026 : une tâche ajoutée sur le PC apparaît sur l'iPhone |
 | 3. Bilan du soir et report automatique | En cours : en ligne depuis le 26 décembre 2026, 3 bilans de suite à faire en moins de 10 minutes |
 | 4. Catégories et Google Agenda | Terminée le 26 décembre 2026 : rappel d'une tâche reçu sur l'iPhone |
-| 5. Capture Siri et widgets | En cours : en ligne depuis le 27 décembre 2026, reste à installer sur l'iPhone (guide : [docs/etape-5-iphone.md](docs/etape-5-iphone.md)) |
+| 5. Capture Siri et widgets | En cours : en ligne depuis le 27 décembre 2026, raccourcis « Ajoute à QG » et « Ouvre QG » faits sur l'iPhone le 31 décembre, reste le widget (guide : [docs/etape-5-iphone.md](docs/etape-5-iphone.md)) |
 | 6. Suivi sportif, liste de courses, habitudes | À faire, quand la partie calendrier sera au point (voir « Mes objectifs pour la suite ») |
 | 7. Démarrage rapide | À faire |
 | 8. Export des données | À faire |
@@ -224,6 +224,7 @@ Utilise toujours l'icône QG ensuite : Safari et l'icône ont chacun leur propre
 - **Deux jetons personnels au lieu d'un** : celui de Siri peut seulement ajouter, celui du widget peut seulement lire. L'un peut être changé sans casser l'autre. Un jeton est montré une seule fois et n'est enregistré nulle part ; la base ne garde que son empreinte.
 - **« Verify JWT » désactivé pour `capture` et `widget`** (décidé le 27 décembre 2026) : ces fonctions vérifient elles-mêmes le jeton, et refusent tout sans lui. Cela évite de coller une clé de plus dans chaque raccourci. Ce réglage reste activé pour `agenda`.
 - **Le jeton est dans le contenu de l'envoi, pas dans l'adresse** : une adresse peut rester dans des journaux.
+- **`webapp://` pour ouvrir QG depuis le widget** : cette adresse ouvre l'icône QG et non Safari. Elle marche sur mon iPhone (31 décembre 2026), mais Apple ne la documente pas : elle peut cesser de marcher après une mise à jour d'iOS.
 - **Une seule analyse des phrases** : `capture` et `widget` lisent `js/parser.js` et `js/day.js` sur GitHub au lieu d'en avoir une copie. Supabase refuse de les lire sur `github.io`, mais accepte `raw.githubusercontent.com`.
 
 ## Pannes courantes
@@ -301,6 +302,9 @@ Dis exactement son nom : « Dis Siri, ajoute à QG ». Si Siri comprend autre ch
 
 ### Siri répond « Ça n'a pas marché »
 Réessaie une minute plus tard. Si ça continue, le projet Supabase est peut-être en pause (voir plus haut), ou regarde les journaux : <https://supabase.com/dashboard/project/htxcxvpjdemrfqldcray/functions/capture/logs>.
+
+### Un tap sur le widget n'ouvre plus QG
+Le widget lance le raccourci « Ouvre QG » : vérifie qu'il existe toujours, avec ce nom exact. S'il affiche une erreur, remplace son adresse `webapp://spec82.github.io/mon-qg/` par `https://spec82.github.io/mon-qg/` : QG s'ouvrira dans Safari (connexion à faire une fois).
 
 ### Le widget « Ma journée » n'est pas à jour
 iOS décide du moment, en général toutes les 15 à 30 minutes, et moins souvent si la batterie est faible. Pour voir tout de suite : Scriptable → touche `Ma journée`. S'il affiche « Hors connexion », il montre la dernière liste reçue. S'il affiche « Autorise Scriptable à lire le calendrier » : Réglages → Apps → Scriptable → Calendriers → accès complet.
